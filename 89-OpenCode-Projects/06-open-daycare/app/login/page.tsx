@@ -1,7 +1,19 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { createClient } from "@/utils/supabase/server";
 import LoginCarousel from "@/components/auth/LoginCarousel";
+import LoginForm from "./LoginForm";
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const cookieStore = await cookies();
+  const supabase = createClient(cookieStore);
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (user) {
+    redirect("/");
+  }
+
   return (
     <div className="min-h-screen grid grid-cols-1 md:grid-cols-[1.05fr_1fr] bg-[#FBF4EC]">
       {/* Hero Section */}
@@ -66,42 +78,7 @@ export default function LoginPage() {
             Sign in to see how today went.
           </p>
 
-          {/* Email field */}
-          <div className="text-xs font-bold tracking-[0.7px] text-[#94887B] mb-2">
-            EMAIL
-          </div>
-          <input
-            type="email"
-            className="w-full py-3.5 px-4 rounded-[14px] border-[1.5px] border-[#EADFD0] bg-white text-[15px] text-[#3F362E] mb-[18px]"
-          />
-
-          {/* Password field */}
-          <div className="text-xs font-bold tracking-[0.7px] text-[#94887B] mb-2">
-            PASSWORD
-          </div>
-          <input
-            type="password"
-            placeholder="••••••••"
-            className="w-full py-3.5 px-4 rounded-[14px] border-[1.5px] border-[#EADFD0] bg-white text-[15px] text-[#3F362E] mb-2.5"
-          />
-
-          {/* Forgot password link */}
-          <div className="text-right mb-5">
-            <Link
-              href="/forgot-password"
-              className="text-[13.5px] font-bold text-[#C5503A]"
-            >
-              Forgot your password?
-            </Link>
-          </div>
-
-          {/* Sign in button */}
-          <Link
-            href="/"
-            className="block text-center w-full py-[15px] rounded-[15px] bg-gradient-to-b from-[#F4977E] to-[#EE8164] text-white font-extrabold text-base shadow-[0_10px_22px_-8px_rgba(238,129,100,0.7)]"
-          >
-            Sign in
-          </Link>
+          <LoginForm />
 
           {/* Activate account link */}
           <p className="text-center mt-6 mb-0 text-[#94887B] text-[14.5px]">
