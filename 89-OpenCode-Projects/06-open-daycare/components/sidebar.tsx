@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { Nav } from "@/components/nav";
 import CreatePostModal from "@/components/create-post-modal";
+import LogoutButton from "@/components/auth/LogoutButton";
 
 type SidebarProps = {
   className?: string;
@@ -78,25 +79,7 @@ export function Sidebar({ className = "flex" }: SidebarProps) {
               </div>
               <div className="text-[12px] text-muted">Teacher · Sunshine</div>
             </div>
-            <Link
-              href="/login"
-              title="Sign out"
-              aria-label="Sign out"
-              className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-background text-muted-strong"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
-              </svg>
-            </Link>
+            <LogoutButton />
           </div>
         </div>
       </aside>
