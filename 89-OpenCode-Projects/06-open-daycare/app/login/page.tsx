@@ -1,19 +1,8 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
-import { createClient } from "@/utils/supabase/server";
 import LoginCarousel from "@/components/auth/LoginCarousel";
 import LoginForm from "./LoginForm";
 
-export default async function LoginPage() {
-  const cookieStore = await cookies();
-  const supabase = createClient(cookieStore);
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (user) {
-    redirect("/");
-  }
-
+export default function LoginPage() {
   return (
     <div className="min-h-screen grid grid-cols-1 md:grid-cols-[1.05fr_1fr] bg-[#FBF4EC]">
       {/* Hero Section */}
