@@ -25,6 +25,7 @@ export async function login(formData: FormData) {
   });
 
   if (error) {
+    console.error("Supabase login error:", error);
     return { error: "Invalid email or password" };
   }
 
