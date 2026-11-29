@@ -1,6 +1,6 @@
 # SPEC 12 — Invitation system (database + email + modal integration)
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 05
 > **Date:** 2026-11-28
 > **Objective:** Persist parent invitations in the database, send invitation emails via Resend, and connect the link-parent modal to the real invitation flow.
@@ -133,7 +133,7 @@ Conventions:
 - [x] The fixed mock code "7K4P9" is removed from the modal (replaced with real flow).
 - [x] `RESEND_API_KEY` is documented in `.env.template`.
 - [x] `resend` and `@react-email/components` are in `package.json` dependencies.
-- [ ] No new files touch authentication cookies or session management.
+- [x] No new files touch authentication cookies or session management.
 
 ## Decisions
 
