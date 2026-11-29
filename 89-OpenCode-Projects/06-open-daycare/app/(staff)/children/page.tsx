@@ -1,16 +1,23 @@
-"use client";
+"use cache: private";
 
-import { useState } from "react";
 import Link from "next/link";
-import { mockChildren } from "@/lib/mock-children";
-import ChildCard from "@/components/child-card";
-import SearchBar from "@/components/search-bar";
+import { getDaycareId, getChildrenByRoom } from "@/lib/queries/children";
+import { redirect } from "next/navigation";
+import ChildrenEmptyState from "@/components/children-empty-state";
+import { ChildrenSearch } from "./ChildrenSearch";
 
-export default function ChildrenPage() {
-  const [searchQuery, setSearchQuery] = useState("");
+export const instant = false;
 
-  const filteredChildren = mockChildren.filter((child) =>
-    child.name.toLowerCase().includes(searchQuery.toLowerCase())
+export default async function ChildrenPage() {
+  const daycareId = await getDaycareId();
+  if (!daycareId) redirect("/login");
+
+  const childrenByRoom = await getChildrenByRoom(daycareId);
+
+  // Count total children across all rooms
+  const totalChildren = childrenByRoom.reduce(
+    (sum, group) => sum + group.children.length,
+    0
   );
 
   return (
@@ -44,30 +51,10 @@ export default function ChildrenPage() {
         </Link>
       </div>
 
-      <div className="mb-[22px]">
-        <SearchBar value={searchQuery} onChange={setSearchQuery} />
-      </div>
-
-      <div className="mb-[14px] flex items-center gap-3">
-        <span className="text-[12.5px] font-extrabold tracking-[0.8px] text-foreground">
-          SUNSHINE ROOM
-        </span>
-        <span className="text-[13px] text-muted-strong">
-          {filteredChildren.length} children
-        </span>
-        <span className="h-px flex-1 bg-[#E7DAC8]" />
-      </div>
-
-      {filteredChildren.length > 0 ? (
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-          {filteredChildren.map((child) => (
-            <ChildCard key={child.id} child={child} />
-          ))}
-        </div>
+      {totalChildren === 0 ? (
+        <ChildrenEmptyState />
       ) : (
-        <div className="py-12 text-center text-[15px] text-muted-strong">
-          No children found
-        </div>
+        <ChildrenSearch childrenByRoom={childrenByRoom} />
       )}
     </div>
   );
