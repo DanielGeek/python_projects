@@ -1,6 +1,6 @@
 # SPEC 13 — Parent registration with invitation code
 
-> **Status:** Implemented
+> **Status:** Completed
 > **Depends on:** SPEC 12
 > **Date:** 2026-11-28
 > **Objective:** Replace the mock activate-account page with a real registration flow that validates an invitation code, creates a Supabase Auth user, and links the parent to the child.

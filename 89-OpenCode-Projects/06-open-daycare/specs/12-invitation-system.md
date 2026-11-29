@@ -1,6 +1,6 @@
 # SPEC 12 — Invitation system (database + email + modal integration)
 
-> **Status:** Implemented
+> **Status:** Completed
 > **Depends on:** SPEC 05
 > **Date:** 2026-11-28
 > **Objective:** Persist parent invitations in the database, send invitation emails via Resend, and connect the link-parent modal to the real invitation flow.
