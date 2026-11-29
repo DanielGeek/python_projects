@@ -125,7 +125,7 @@ export async function createInvitationAction(formData: FormData) {
   );
 
   const { error: emailError } = await resend.emails.send({
-    from: "OpenDayCare <onboarding@resend.dev>",
+    from: process.env.EMAIL_FROM || "noreply@yourdomain.com",
     to: email,
     subject: `You're invited to follow ${child.full_name}'s day at ${daycare.name}`,
     html: emailHtml,
