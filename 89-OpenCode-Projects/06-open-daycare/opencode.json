@@ -1,5 +1,6 @@
 {
   "lsp": true,
+  "formatter": true,
   "command": {
     "spec": {
       "description": "Create screen and functionality specifications",
