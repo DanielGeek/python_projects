@@ -122,7 +122,7 @@ Conventions:
 - [x] Migration for enums applies cleanly (enums exist).
 - [x] Migration `006_create_parent_invitations` applies cleanly (table exists, RLS enabled).
 - [x] Migration `007_create_parent_children` applies cleanly (table exists, RLS enabled, unique constraint works).
-- [ ] `lib/email/resend.ts` exports a Resend client initialized with `RESEND_API_KEY`.
+- [x] `lib/email/resend.ts` exports a Resend client initialized with `RESEND_API_KEY`.
 - [ ] Email template `lib/email/templates/invitation.tsx` renders with child name, daycare name, code, and activation link.
 - [ ] Server action `createInvitation` validates input, generates a unique 6-char code, inserts a row into `parent_invitations`, and sends an email.
 - [ ] Duplicate pending invitation for the same `(child_id, email)` is rejected with an error.
