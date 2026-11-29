@@ -1,6 +1,6 @@
 # SPEC 10 — Authentication and Route Protection
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 03, SPEC 07, SPEC 08
 > **Date:** 2026-11-28
 > **Objective:** Implement real email/password authentication against Supabase with session management, route protection via proxy.ts and DAL, and logout functionality.
@@ -148,27 +148,27 @@ Conventions:
 
 ## Acceptance criteria
 
-- [ ] `npm run build` and `npm run lint` pass without errors.
-- [ ] Loading `/login` produces no console errors or warnings.
-- [ ] `/login` displays the LoginForm component with email and password fields.
-- [ ] Login form validates email format and password presence before submitting.
-- [ ] Login form shows loading state (spinner + disabled button) while authenticating.
-- [ ] Login with valid Supabase credentials redirects to `/`.
-- [ ] Login with invalid credentials shows "Invalid email or password" error message.
-- [ ] Authenticated user accessing `/login` is automatically redirected to `/`.
-- [ ] `proxy.ts` exists at project root and runs on all routes except static assets.
-- [ ] Unauthenticated user accessing `/(staff)/feed` is redirected to `/login`.
-- [ ] Unauthenticated user accessing `/(staff)/children` is redirected to `/login`.
-- [ ] Unauthenticated user accessing any other protected route is redirected to `/login`.
-- [ ] Authenticated user accessing protected routes works normally (no redirect loop).
-- [ ] `lib/dal.ts` exists with `verifySession()` and `getUser()` functions.
-- [ ] DAL functions use React's `cache()` for deduplication.
-- [ ] Logout button is visible in staff shell sidebar.
-- [ ] Clicking logout clears the session and redirects to `/login`.
-- [ ] After logout, accessing protected routes redirects to `/login`.
-- [ ] `/activate-account` remains unchanged and accessible without authentication.
-- [ ] No visual design changes to `/login` page (hero, layout, styles from SPEC 03 preserved).
-- [ ] zod is installed and validation schemas are in `lib/validations/auth.ts`.
+- [x] `npm run build` and `npm run lint` pass without errors.
+- [x] Loading `/login` produces no console errors or warnings.
+- [x] `/login` displays the LoginForm component with email and password fields.
+- [x] Login form validates email format and password presence before submitting.
+- [x] Login form shows loading state (spinner + disabled button) while authenticating.
+- [x] Login with valid Supabase credentials redirects to `/`.
+- [x] Login with invalid credentials shows "Invalid email or password" error message.
+- [x] Authenticated user accessing `/login` is automatically redirected to `/`.
+- [x] `proxy.ts` exists at project root and runs on all routes except static assets.
+- [x] Unauthenticated user accessing `/(staff)/feed` is redirected to `/login`.
+- [x] Unauthenticated user accessing `/(staff)/children` is redirected to `/login`.
+- [x] Unauthenticated user accessing any other protected route is redirected to `/login`.
+- [x] Authenticated user accessing protected routes works normally (no redirect loop).
+- [x] `lib/dal.ts` exists with `verifySession()` and `getUser()` functions.
+- [x] DAL functions use React's `cache()` for deduplication.
+- [x] Logout button is visible in staff shell sidebar.
+- [x] Clicking logout clears the session and redirects to `/login`.
+- [x] After logout, accessing protected routes redirects to `/login`.
+- [x] `/activate-account` remains unchanged and accessible without authentication.
+- [x] No visual design changes to `/login` page (hero, layout, styles from SPEC 03 preserved).
+- [x] zod is installed and validation schemas are in `lib/validations/auth.ts`.
 
 ## Decisions
 
