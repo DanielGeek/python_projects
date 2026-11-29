@@ -103,7 +103,7 @@ const COMMENT_ICON = (
 
 interface PostCardProps {
   post: FeedPost;
-};
+}
 
 export const PostCard = React.memo(function PostCard({ post }: PostCardProps) {
   const typeStyle = POST_TYPE_STYLES[post.type];
@@ -145,7 +145,7 @@ export const PostCard = React.memo(function PostCard({ post }: PostCardProps) {
       </header>
 
       <div className="mb-[10px] text-[12.5px] text-muted">{post.audience}</div>
-      <p className="m-0 text-[15.5px] leading-[1.55] text-[#4A4038]">
+      <p className="m-0 text-[15.5px] leading-[1.55] text-foreground/80">
         {post.body}
       </p>
 
