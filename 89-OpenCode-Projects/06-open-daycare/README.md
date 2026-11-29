@@ -1,36 +1,204 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Open DayCare
 
-## Getting Started
+A communication platform for daycares. Staff share each child's day (feed, posts, photos, notices, daily summaries) with their families. Parents receive invitations via email and can activate their accounts to follow their children.
 
-First, run the development server:
+## Stack
+
+- **Framework:** Next.js 16 (App Router) + React 19 + TypeScript
+- **Styling:** Tailwind CSS 4 via `@tailwindcss/turbopack`
+- **Database:** Supabase (Postgres + Auth)
+- **Email:** Resend + React Email
+- **Package manager:** npm
+
+## Prerequisites
+
+Before you start, make sure you have:
+
+- **Node.js** 18+ and npm
+- **Supabase account** — create a project at [supabase.com](https://supabase.com)
+- **Supabase CLI** — install globally for local development and migrations:
+  ```bash
+  npm install -g supabase
+  ```
+- **Resend account** — create one at [resend.com](https://resend.com) for sending invitation emails
+- **A verified domain in Resend** (or use your Resend account email for testing)
+
+## Setup
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Set up Supabase project
+
+1. Create a new project at [supabase.com](https://supabase.com)
+2. Go to **Settings → API** and copy:
+   - **Project URL** → `NEXT_PUBLIC_SUPABASE_URL`
+   - **Publishable key** (anon key) → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - **Secret key** (service_role) → `SUPABASE_SERVICE_ROLE_KEY`
+3. Apply the database migrations:
+   ```bash
+   # Option A: Using Supabase CLI (recommended)
+   supabase login
+   supabase link --project-ref <your-project-ref>
+   supabase db push
+
+   # Option B: Copy each migration file from migrations/ into the SQL Editor in Supabase Dashboard
+   ```
+
+### 3. Set up Resend
+
+1. Create an account at [resend.com](https://resend.com)
+2. Go to **API Keys** and copy your API key → `RESEND_API_KEY`
+3. Add a verified domain in Resend (Settings → Domains) or use your account email for testing
+4. Set the sender email → `EMAIL_FROM`
+
+### 4. Configure environment variables
+
+Copy the template and fill in your values:
+
+```bash
+cp .env.template .env
+```
+
+Edit `.env` with your values:
+
+```env
+SUPABSE_DB_PASSWORD=your_supabase_password_here
+NEXT_PUBLIC_SUPABASE_URL=https://<your-project>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
+RESEND_API_KEY=re_...
+EMAIL_FROM=noreply@yourdomain.com
+```
+
+**Important:** `.env` is git-ignored. Never commit real credentials.
+
+### 5. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to see the app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start development server with Turbopack |
+| `npm run build` | Build for production |
+| `npm run start` | Start production server |
+| `npm run lint` | Run ESLint |
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/                          # Next.js App Router
+  (staff)/                    # Staff-only routes (feed, children, notices)
+  activate-account/           # Parent registration page
+  login/                      # Login page
+components/                   # Reusable UI components
+lib/
+  actions/                    # Server actions
+  email/                      # Resend client and email templates
+  queries/                    # Database query helpers
+  validations/                # Zod schemas for validation
+migrations/                   # Supabase SQL migrations (sequential numbering)
+specs/                        # Feature specifications
+utils/supabase/               # Supabase client helpers (server, client, middleware)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Database Migrations
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Migrations are stored in `migrations/` with sequential numbering:
 
-## Deploy on Vercel
+```
+001_create_daycares.sql
+002_create_users.sql
+003_create_rooms.sql
+004_create_children.sql
+005_create_enums.sql
+006_create_parent_invitations.sql
+007_create_parent_children.sql
+008_parent_rls_policies.sql
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+To apply migrations:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+# Using Supabase CLI
+supabase login
+supabase link --project-ref <your-project-ref>
+supabase db push
+
+# Or copy-paste into Supabase Dashboard → SQL Editor
+```
+
+All migrations are idempotent (use `IF NOT EXISTS`, `CREATE OR REPLACE`, etc.) so they can be re-run safely.
+
+## Supabase MCP Setup
+
+This project uses the Supabase MCP server for AI-assisted development. To configure it:
+
+### 1. Install Supabase CLI
+
+```bash
+npm install -g supabase
+```
+
+### 2. Authenticate with Supabase
+
+```bash
+supabase login
+```
+
+This opens a browser window to authenticate with your Supabase account. Your token is saved locally.
+
+### 3. Link to your project
+
+```bash
+supabase link --project-ref <your-project-ref>
+```
+
+Find your project ref in the Supabase Dashboard URL: `https://supabase.com/dashboard/project/<ref>`
+
+### 4. Configure MCP in your editor
+
+Add the Supabase MCP server to your OpenCode/Claude configuration. The MCP server will use your Supabase CLI authentication automatically.
+
+For team members, each person needs to:
+1. Install Supabase CLI: `npm install -g supabase`
+2. Login: `supabase login`
+3. Link the project: `supabase link --project-ref <project-ref>`
+
+## Features
+
+### For Staff
+- View children by room
+- Create and manage child profiles
+- Send posts and photos to families
+- Invite parents to link with their children
+- Send daily summaries
+
+### For Parents
+- Receive invitation emails with activation codes
+- Create accounts and follow their children
+- View their child's feed and daily summaries
+
+## Contributing
+
+This project uses a spec-driven workflow:
+
+1. Create a spec: `/spec <feature-name>`
+2. Get it approved
+3. Implement: `/spec-impl <NN-slug>`
+4. Verify: spec-verify subagent
+
+See `specs/` for existing specs and `.agents/skills/spec/SKILL.md` for the workflow.
+
+## License
+
+Private project. All rights reserved.
