@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Avatar } from "@/components/avatar";
 import { Nav } from "@/components/nav";
 import CreatePostModal from "@/components/create-post-modal";
-import LogoutButton from "@/components/auth/LogoutButton";
+import type { ReactNode } from "react";
 
 type SidebarProps = {
   className?: string;
+  profileSlot: ReactNode;
 };
 
-export function Sidebar({ className = "flex" }: SidebarProps) {
+export function Sidebar({ className = "flex", profileSlot }: SidebarProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
@@ -71,16 +71,7 @@ export function Sidebar({ className = "flex" }: SidebarProps) {
         <Nav />
 
         <div className="mt-[10px] border-t border-line pt-[14px]">
-          <div className="flex items-center gap-[11px] px-2 py-[6px]">
-            <Avatar size={38} backgroundColor="#F2937A" color="#FFFFFF" initial="C" />
-            <div className="min-w-0 flex-1">
-              <div className="text-[14px] font-extrabold text-foreground">
-                Carol Gimenez
-              </div>
-              <div className="text-[12px] text-muted">Teacher · Sunshine</div>
-            </div>
-            <LogoutButton />
-          </div>
+          {profileSlot}
         </div>
       </aside>
 

@@ -19,7 +19,7 @@ export default function LogoutButton() {
       disabled={pending}
       title="Sign out"
       aria-label="Sign out"
-      className="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-background text-muted-strong hover:bg-[#F5EDE3] transition-colors disabled:opacity-50"
+      className="flex h-8 w-8 flex-none cursor-pointer items-center justify-center rounded-[10px] bg-background text-muted-strong hover:bg-[#F5EDE3] transition-colors disabled:opacity-50"
     >
       {pending ? (
         <svg

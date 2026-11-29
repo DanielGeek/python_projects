@@ -26,3 +26,45 @@ export const getUser = cache(async () => {
 
   return user;
 });
+
+export type UserProfile = {
+  id: string;
+  fullName: string;
+  role: string;
+  daycareName: string;
+  initial: string;
+};
+
+export const getUserProfile = cache(async (): Promise<UserProfile | null> => {
+  const session = await verifySession();
+  if (!session.isAuth) return null;
+
+  const cookieStore = await cookies();
+  const supabase = createClient(cookieStore);
+
+  const { data: userRow } = await supabase
+    .from("users")
+    .select("full_name, role, daycare_id")
+    .eq("id", session.userId!)
+    .single();
+
+  if (!userRow || !userRow.daycare_id) return null;
+
+  const { data: daycare } = await supabase
+    .from("daycares")
+    .select("name")
+    .eq("id", userRow.daycare_id)
+    .single();
+
+  const fullName = userRow.full_name;
+  const roleLabel = userRow.role === "admin" ? "Admin" : userRow.role === "staff" ? "Teacher" : "Parent";
+  const initial = fullName.charAt(0).toUpperCase();
+
+  return {
+    id: session.userId!,
+    fullName,
+    role: roleLabel,
+    daycareName: daycare?.name ?? "",
+    initial,
+  };
+});

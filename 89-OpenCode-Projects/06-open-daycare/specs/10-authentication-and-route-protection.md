@@ -1,6 +1,6 @@
 # SPEC 10 — Authentication and Route Protection
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 03, SPEC 07, SPEC 08
 > **Date:** 2026-11-28
 > **Objective:** Implement real email/password authentication against Supabase with session management, route protection via proxy.ts and DAL, and logout functionality.
