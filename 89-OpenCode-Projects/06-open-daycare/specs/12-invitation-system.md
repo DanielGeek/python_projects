@@ -126,11 +126,11 @@ Conventions:
 - [x] Email template `lib/email/templates/invitation.tsx` renders with child name, daycare name, code, and activation link.
 - [x] Server action `createInvitation` validates input, generates a unique 6-char code, inserts a row into `parent_invitations`, and sends an email.
 - [x] Duplicate pending invitation for the same `(child_id, email)` is rejected with an error.
-- [ ] Modal calls `createInvitation` on "Send invitation" instead of just closing.
-- [ ] Modal shows a loading state while the server action is running.
-- [ ] Modal shows an error message if the server action fails.
-- [ ] Modal closes or shows success after a successful invitation.
-- [ ] The fixed mock code "7K4P9" is removed from the modal (replaced with real flow).
+- [x] Modal calls `createInvitation` on "Send invitation" instead of just closing.
+- [x] Modal shows a loading state while the server action is running.
+- [x] Modal shows an error message if the server action fails.
+- [x] Modal closes or shows success after a successful invitation.
+- [x] The fixed mock code "7K4P9" is removed from the modal (replaced with real flow).
 - [ ] `RESEND_API_KEY` is documented in `.env.template`.
 - [x] `resend` and `@react-email/components` are in `package.json` dependencies.
 - [ ] No new files touch authentication cookies or session management.

@@ -1,9 +1,14 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { createInvitationAction } from "@/app/actions/invitations";
 
-const INVITATION_CODE = "7K4P9";
-const RELATIONSHIPS = ["Mom", "Dad", "Guardian"] as const;
+const RELATIONSHIPS = ["mom", "dad", "guardian"] as const;
+const RELATIONSHIP_LABELS: Record<string, string> = {
+  mom: "Mom",
+  dad: "Dad",
+  guardian: "Guardian",
+};
 type Relationship = (typeof RELATIONSHIPS)[number];
 
 // Validates email format
@@ -15,18 +20,21 @@ function isValidEmail(email: string): boolean {
 type LinkParentModalProps = {
   isOpen: boolean;
   onClose: () => void;
+  childId: string;
   childName: string;
 };
 
 export default function LinkParentModal({
   isOpen,
   onClose,
+  childId,
   childName,
 }: LinkParentModalProps) {
-  const [parentName, setParentName] = useState("");
   const [email, setEmail] = useState("");
-  const [relationship, setRelationship] = useState<Relationship>("Mom");
+  const [relationship, setRelationship] = useState<Relationship>("mom");
   const [emailError, setEmailError] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState("");
   const modalRef = useRef<HTMLDivElement>(null);
 
   // Close on Escape
@@ -48,10 +56,18 @@ export default function LinkParentModal({
     };
   }, [isOpen]);
 
-  const isSendEnabled =
-    parentName.trim().length > 0 &&
-    email.trim().length > 0 &&
-    isValidEmail(email);
+  // Reset state when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setEmail("");
+      setRelationship("mom");
+      setEmailError("");
+      setError("");
+      setIsSending(false);
+    }
+  }, [isOpen]);
+
+  const isSendEnabled = email.trim().length > 0 && isValidEmail(email) && !isSending;
 
   const handleEmailChange = (value: string) => {
     setEmail(value);
@@ -62,12 +78,27 @@ export default function LinkParentModal({
     }
   };
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!isSendEnabled) return;
-    setParentName("");
-    setEmail("");
-    setRelationship("Mom");
-    onClose();
+
+    setIsSending(true);
+    setError("");
+
+    const formData = new FormData();
+    formData.set("childId", childId);
+    formData.set("email", email);
+    formData.set("relationship", relationship);
+
+    const result = await createInvitationAction(formData);
+
+    if (result.success) {
+      setEmail("");
+      setRelationship("mom");
+      onClose();
+    } else {
+      setError(result.error || "Something went wrong. Please try again.");
+      setIsSending(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -140,20 +171,6 @@ export default function LinkParentModal({
             </span>
           </div>
 
-          {/* Parent's Name */}
-          <div className="mb-[18px]">
-            <div className="text-xs font-extrabold tracking-[0.7px] text-[#94887B] mb-2">
-              PARENT&apos;S NAME
-            </div>
-            <input
-              type="text"
-              placeholder="E.g. Diego Fernandez"
-              value={parentName}
-              onChange={(e) => setParentName(e.target.value)}
-              className="w-full py-[13px] px-4 rounded-[14px] border-[1.5px] border-[#EADFD0] bg-white text-[15px] text-[#3F362E] placeholder:text-[#B6A99B] focus:outline-none"
-            />
-          </div>
-
           {/* Email */}
           <div className="mb-[18px]">
             <div className="text-xs font-extrabold tracking-[0.7px] text-[#94887B] mb-2">
@@ -165,9 +182,7 @@ export default function LinkParentModal({
               value={email}
               onChange={(e) => handleEmailChange(e.target.value)}
               className={`w-full py-[13px] px-4 rounded-[14px] border-[1.5px] bg-white text-[15px] text-[#3F362E] placeholder:text-[#B6A99B] focus:outline-none ${
-                emailError
-                  ? "border-[#E74C3C]"
-                  : "border-[#EADFD0]"
+                emailError ? "border-[#E74C3C]" : "border-[#EADFD0]"
               }`}
             />
             {emailError && (
@@ -196,25 +211,43 @@ export default function LinkParentModal({
                         : "border-[#ECE0D0] bg-[#FFFDF9] text-[#6E6359]"
                     }`}
                   >
-                    {rel}
+                    {RELATIONSHIP_LABELS[rel]}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Invitation code */}
+          {/* Note about email */}
           <div className="rounded-2xl border border-dashed border-[#E6D08A] bg-[#FBF1D6] py-[18px] px-4 text-center mb-[20px]">
-            <div className="text-xs font-extrabold tracking-[0.7px] text-[#A88526] mb-2">
-              INVITATION CODE
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#8A7234"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="mx-auto mb-2"
+            >
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            <div className="text-[13px] text-[#8A7234]">
+              They&apos;ll receive an email with an activation code
             </div>
-            <div className="font-[var(--font-fredoka)] font-semibold text-[34px] tracking-[7px] text-[#8A7234]">
-              {INVITATION_CODE}
-            </div>
-            <div className="text-[13px] text-[#A88526] mt-[6px]">
-              Expires in 7 days
+            <div className="text-[12px] text-[#A88526] mt-1">
+              The code expires in 7 days
             </div>
           </div>
+
+          {/* Error message */}
+          {error && (
+            <div className="mb-4 rounded-[14px] bg-[#FEE2E2] py-[11px] px-4 text-[13px] text-[#DC2626]">
+              {error}
+            </div>
+          )}
 
           {/* Send button */}
           <button
@@ -227,20 +260,44 @@ export default function LinkParentModal({
                 : ""
             }`}
           >
-            <svg
-              width="19"
-              height="19"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m22 2-7 20-4-9-9-4z" />
-              <path d="M22 2 11 13" />
-            </svg>
-            Send invitation
+            {isSending ? (
+              <>
+                <svg
+                  className="animate-spin h-[19px] w-[19px]"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeDasharray="31.4 31.4"
+                    strokeDashoffset="10"
+                  />
+                </svg>
+                Sending...
+              </>
+            ) : (
+              <>
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m22 2-7 20-4-9-9-4z" />
+                  <path d="M22 2 11 13" />
+                </svg>
+                Send invitation
+              </>
+            )}
           </button>
         </div>
       </div>
