@@ -10,6 +10,7 @@ import {
   findPendingInvitation,
   insertInvitation,
   generateInvitationCode,
+  type InvitationRow,
 } from "@/lib/queries/invitations";
 
 export async function createInvitationAction(formData: FormData) {
@@ -42,40 +43,47 @@ export async function createInvitationAction(formData: FormData) {
     return { success: false, error: "You must be logged in to send invitations" };
   }
 
-  // Get user's daycare info for the email
-  const { data: userData } = await supabase
-    .from("users")
-    .select("full_name")
-    .eq("id", user.id)
-    .single();
-
-  if (!userData) {
-    return { success: false, error: "User profile not found" };
-  }
-
-  // Check for existing pending invitation
+  // Check for existing pending invitation — if one exists, update its code and resend
   const existing = await findPendingInvitation(childId, email);
+  let invitation: InvitationRow | null;
+
   if (existing) {
-    return {
-      success: false,
-      error: "A pending invitation already exists for this email",
-    };
+    // Regenerate code and update expiration
+    const newCode = generateInvitationCode();
+    const newExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
+    const { data: updated, error: updateError } = await supabase
+      .from("parent_invitations")
+      .update({ code: newCode, expires_at: newExpiresAt, relationship })
+      .eq("id", existing.id)
+      .select()
+      .single();
+
+    if (updateError || !updated) {
+      return { success: false, error: "Failed to update invitation. Please try again." };
+    }
+    invitation = updated;
+  } else {
+    // Generate code and expiration
+    const code = generateInvitationCode();
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(); // 7 days
+
+    // Insert invitation
+    invitation = await insertInvitation({
+      child_id: childId,
+      inviter_id: user.id,
+      email,
+      code,
+      relationship,
+      expires_at: expiresAt,
+    });
+
+    if (!invitation) {
+      return { success: false, error: "Failed to create invitation. Please try again." };
+    }
   }
 
-  // Generate code and expiration
-  const code = generateInvitationCode();
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(); // 7 days
-
-  // Insert invitation
-  const invitation = await insertInvitation({
-    child_id: childId,
-    inviter_id: user.id,
-    email,
-    code,
-    relationship,
-    expires_at: expiresAt,
-  });
-
+  // invitation is guaranteed to exist here (either created or updated)
   if (!invitation) {
     return { success: false, error: "Failed to create invitation. Please try again." };
   }
@@ -112,14 +120,14 @@ export async function createInvitationAction(formData: FormData) {
   }
 
   // Send email
-  const activationUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/activate-account?code=${code}`;
+  const activationUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/activate-account?code=${invitation.code}`;
 
   const emailHtml = await render(
     InvitationEmail({
       parentName: email, // We don't have the parent's name yet, use email as placeholder
       childName: child.full_name,
       daycareName: daycare.name,
-      invitationCode: code,
+      invitationCode: invitation.code,
       activationUrl,
     })
   );
@@ -132,9 +140,9 @@ export async function createInvitationAction(formData: FormData) {
   });
 
   if (emailError) {
-    console.error("Error sending invitation email:", emailError);
+    console.error("Error sending invitation email:", JSON.stringify(emailError, null, 2));
     return { success: false, error: "Failed to send invitation email. Please try again." };
   }
 
-  return { success: true, code };
+  return { success: true, code: invitation.code };
 }
