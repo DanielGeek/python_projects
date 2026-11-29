@@ -1,6 +1,6 @@
 # SPEC 11 — Children and rooms from database
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 02, SPEC 04, SPEC 07, SPEC 08, SPEC 10
 > **Date:** 2026-11-28
 > **Objective:** Replace mock children data with real database queries against `rooms` and `children` tables, seed 3 default rooms, make `/children` display children grouped by room, convert `/add-child` to a real create form, and add an empty state when no children exist.
@@ -92,22 +92,22 @@ Conventions:
 
 ## Acceptance criteria
 
-- [ ] `npm run build` and `npm run lint` pass without errors.
-- [ ] Migration 003 creates `rooms` table with RLS and seeds 3 rooms (Sunshine, Rainbow, Stars).
-- [ ] Migration 004 creates `children` table with RLS, `child_status` enum, `allergy_tags` as `text[]`.
-- [ ] `/children` loads children from database (no mock data).
-- [ ] Children are grouped by room with section header showing room name + dynamic count.
-- [ ] Empty rooms are not shown.
-- [ ] With 0 children, `/children` shows empty state with text + "Add child" button.
-- [ ] Creating a child via `/add-child` inserts row and child appears in `/children`.
-- [ ] Room dropdown in `/add-child` populated from `rooms` table.
-- [ ] Allergy tags split by commas, stored as `text[]`.
-- [ ] `/children/[id]` with UUID loads profile from DB with computed age.
-- [ ] `/children/[id]` with invalid UUID shows "Child not found" fallback.
-- [ ] Search filters children in real time (case-insensitive).
-- [ ] No `mockChildren` or `mockChildProfiles` imports in children pages.
-- [ ] ChildCard displays real data: name, age, room, allergy tags.
-- [ ] No visual regression on `/children` and `/children/[id]` layouts.
+- [x] `npm run build` and `npm run lint` pass without errors.
+- [x] Migration 003 creates `rooms` table with RLS and seeds 3 rooms (Sunshine, Rainbow, Stars).
+- [x] Migration 004 creates `children` table with RLS, `child_status` enum, `allergy_tags` as `text[]`.
+- [x] `/children` loads children from database (no mock data).
+- [x] Children are grouped by room with section header showing room name + dynamic count.
+- [x] Empty rooms are not shown.
+- [x] With 0 children, `/children` shows empty state with text + "Add child" button.
+- [x] Creating a child via `/add-child` inserts row and child appears in `/children`.
+- [x] Room dropdown in `/add-child` populated from `rooms` table.
+- [x] Allergy tags split by commas, stored as `text[]`.
+- [x] `/children/[id]` with UUID loads profile from DB with computed age.
+- [x] `/children/[id]` with invalid UUID shows "Child not found" fallback.
+- [x] Search filters children in real time (case-insensitive).
+- [x] No `mockChildren` or `mockChildProfiles` imports in children pages.
+- [x] ChildCard displays real data: name, age, room, allergy tags.
+- [x] No visual regression on `/children` and `/children/[id]` layouts.
 
 ## Decisions
 
