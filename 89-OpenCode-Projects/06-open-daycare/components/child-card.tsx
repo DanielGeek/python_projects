@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Link from "next/link";
 import { Avatar } from "./avatar";
 import ChildTag from "./child-tag";
@@ -24,7 +25,7 @@ type ChildCardProps = {
   child: ChildForCard;
 };
 
-export default function ChildCard({ child }: ChildCardProps) {
+const ChildCard = memo(function ChildCard({ child }: ChildCardProps) {
   const hasTags = child.tags.length > 0;
   const subtitle = `${child.age} · ${child.roomName}`;
 
@@ -46,7 +47,7 @@ export default function ChildCard({ child }: ChildCardProps) {
         <div className="truncate text-[13px] text-[#A89A8B]">{subtitle}</div>
       </div>
       {hasTags ? (
-        child.tags.map((tag) => <ChildTag key={tag.label} tag={tag} />)
+        child.tags.map((tag) => <ChildTag key={`${tag.variant}-${tag.label}`} tag={tag} />)
       ) : (
         <svg
           className="flex-none"
@@ -64,4 +65,6 @@ export default function ChildCard({ child }: ChildCardProps) {
       )}
     </Link>
   );
-}
+});
+
+export default ChildCard;

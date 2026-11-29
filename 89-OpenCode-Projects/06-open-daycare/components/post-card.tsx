@@ -1,3 +1,4 @@
+import React from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import type { FeedPost, PostType } from "@/lib/mock-feed";
@@ -36,6 +37,7 @@ const POST_TYPE_STYLES: Record<PostType, PostTypeStyle> = {
 
 const MEGAPHONE_ICON = (
   <svg
+    aria-hidden="true"
     width="20"
     height="20"
     viewBox="0 0 24 24"
@@ -49,11 +51,61 @@ const MEGAPHONE_ICON = (
   </svg>
 );
 
-type PostCardProps = {
+const CAMERA_ICON = (
+  <svg
+    aria-hidden="true"
+    width="30"
+    height="30"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <circle cx="9" cy="9" r="2" />
+    <path d="m21 15-3.6-3.6a2 2 0 0 0-2.8 0L6 21" />
+  </svg>
+);
+
+const HEART_ICON = (
+  <svg
+    aria-hidden="true"
+    width="19"
+    height="19"
+    viewBox="0 0 24 24"
+    fill="#E0654A"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z" />
+  </svg>
+);
+
+const COMMENT_ICON = (
+  <svg
+    aria-hidden="true"
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z" />
+  </svg>
+);
+
+interface PostCardProps {
   post: FeedPost;
 };
 
-export function PostCard({ post }: PostCardProps) {
+export const PostCard = React.memo(function PostCard({ post }: PostCardProps) {
   const typeStyle = POST_TYPE_STYLES[post.type];
 
   return (
@@ -102,56 +154,21 @@ export function PostCard({ post }: PostCardProps) {
           href="/photo"
           className="mt-[14px] flex h-[200px] flex-col items-center justify-center gap-2 rounded-[16px] border-[1.5px] border-dashed border-[#DBCDBA] bg-[#F4ECE1] text-[#B0A290]"
         >
-          <svg
-            width="30"
-            height="30"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <circle cx="9" cy="9" r="2" />
-            <path d="m21 15-3.6-3.6a2 2 0 0 0-2.8 0L6 21" />
-          </svg>
+          {CAMERA_ICON}
           <span className="text-[13.5px]">{post.photoLabel}</span>
         </Link>
       )}
 
       <footer className="mt-4 flex items-center gap-[18px] border-t border-[#F0E6D8] pt-[14px]">
         <span className="flex items-center gap-[7px] text-[14px] font-bold text-[#E0654A]">
-          <svg
-            width="19"
-            height="19"
-            viewBox="0 0 24 24"
-            fill="#E0654A"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z" />
-          </svg>
+          {HEART_ICON}
           {post.reactions}
         </span>
         <Link
           href="/post-detail"
           className="flex items-center gap-[7px] text-[14px] font-bold text-muted-strong"
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z" />
-          </svg>
+          {COMMENT_ICON}
           {post.comments}
         </Link>
         <span className="flex-1" />
@@ -164,4 +181,4 @@ export function PostCard({ post }: PostCardProps) {
       </footer>
     </article>
   );
-}
+});
