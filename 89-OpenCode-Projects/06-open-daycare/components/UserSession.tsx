@@ -1,3 +1,5 @@
+"use cache: private";
+
 import { getUserProfile } from "@/lib/dal";
 import { Avatar } from "@/components/avatar";
 import LogoutButton from "@/components/auth/LogoutButton";
