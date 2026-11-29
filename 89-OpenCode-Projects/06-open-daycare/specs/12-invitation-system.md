@@ -132,7 +132,7 @@ Conventions:
 - [ ] Modal closes or shows success after a successful invitation.
 - [ ] The fixed mock code "7K4P9" is removed from the modal (replaced with real flow).
 - [ ] `RESEND_API_KEY` is documented in `.env.template`.
-- [ ] `resend` and `@react-email/components` are in `package.json` dependencies.
+- [x] `resend` and `@react-email/components` are in `package.json` dependencies.
 - [ ] No new files touch authentication cookies or session management.
 
 ## Decisions
