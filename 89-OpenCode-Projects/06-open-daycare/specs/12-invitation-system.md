@@ -120,7 +120,7 @@ Conventions:
 
 - [ ] `npm run build` and `npm run lint` pass without errors.
 - [x] Migration for enums applies cleanly (enums exist).
-- [ ] Migration `006_create_parent_invitations` applies cleanly (table exists, RLS enabled).
+- [x] Migration `006_create_parent_invitations` applies cleanly (table exists, RLS enabled).
 - [ ] Migration `007_create_parent_children` applies cleanly (table exists, RLS enabled, unique constraint works).
 - [ ] `lib/email/resend.ts` exports a Resend client initialized with `RESEND_API_KEY`.
 - [ ] Email template `lib/email/templates/invitation.tsx` renders with child name, daycare name, code, and activation link.
