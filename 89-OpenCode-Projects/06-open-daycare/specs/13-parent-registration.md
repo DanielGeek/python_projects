@@ -1,6 +1,6 @@
 # SPEC 13 — Parent registration with invitation code
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 12
 > **Date:** 2026-11-28
 > **Objective:** Replace the mock activate-account page with a real registration flow that validates an invitation code, creates a Supabase Auth user, and links the parent to the child.
@@ -72,21 +72,21 @@ Conventions:
 
 ## Acceptance criteria
 
-- [ ] `npm run build` and `npm run lint` pass without errors.
-- [ ] `/activate-account?code=XXXXXX` shows the registration form if the code is valid and not expired.
-- [ ] `/activate-account?code=INVALID` shows "Invalid or expired invitation code" error.
-- [ ] `/activate-account?code=EXPIRED` (invitation past expires_at) shows expiration error.
-- [ ] `/activate-account` without a code shows an error or redirect to login.
-- [ ] The form validates that passwords match before enabling submit.
-- [ ] The authorization checkbox is required to activate (button disabled until checked).
-- [ ] On submit, a user is created in Supabase Auth with `role=parent` in metadata.
-- [ ] A row is inserted into `parent_children` linking the parent to the child.
-- [ ] The invitation status is updated to `accepted`.
-- [ ] After activation, redirect to `/login?activated=true`.
-- [ ] Login page shows a success message when `?activated=true` is present.
-- [ ] `app/activate-account/page.tsx` no longer uses any mock data.
-- [ ] Parent-role users can only read their linked child's data (RLS).
-- [ ] Email field is readonly and pre-populated from the invitation.
+- [x] `npm run build` and `npm run lint` pass without errors.
+- [x] `/activate-account?code=XXXXXX` shows the registration form if the code is valid and not expired.
+- [x] `/activate-account?code=INVALID` shows "Invalid or expired invitation code" error.
+- [x] `/activate-account?code=EXPIRED` (invitation past expires_at) shows expiration error.
+- [x] `/activate-account` without a code shows an error or redirect to login.
+- [x] The form validates that passwords match before enabling submit.
+- [x] The authorization checkbox is required to activate (button disabled until checked).
+- [x] On submit, a user is created in Supabase Auth with `role=parent` in metadata.
+- [x] A row is inserted into `parent_children` linking the parent to the child.
+- [x] The invitation status is updated to `accepted`.
+- [x] After activation, redirect to `/login?activated=true`.
+- [x] Login page shows a success message when `?activated=true` is present.
+- [x] `app/activate-account/page.tsx` no longer uses any mock data.
+- [x] Parent-role users can only read their linked child's data (RLS).
+- [x] Email field is readonly and pre-populated from the invitation.
 
 ## Decisions
 

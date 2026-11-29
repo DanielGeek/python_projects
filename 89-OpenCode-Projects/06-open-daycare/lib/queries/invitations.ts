@@ -111,6 +111,8 @@ export type InvitationWithChild = InvitationRow & {
 export async function findInvitationByCode(
   code: string
 ): Promise<InvitationWithChild | null> {
+  "use cache";
+
   const supabaseAdmin = createAdminClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,

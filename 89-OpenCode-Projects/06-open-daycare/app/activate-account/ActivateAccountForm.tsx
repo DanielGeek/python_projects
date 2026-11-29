@@ -166,6 +166,7 @@ export default function ActivateAccountForm({ invitation, code }: Props) {
           />
 
           {/* Authorization checkbox */}
+          <input type="hidden" name="photoConsent" value={isAuthorized ? "on" : ""} />
           <label className="flex items-start gap-3 bg-[#FBF1D6] rounded-[14px] py-3.5 px-4 mb-6 cursor-pointer">
             <button
               type="button"

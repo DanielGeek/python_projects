@@ -76,26 +76,35 @@ export async function activateAccount(formData: FormData) {
   }
 
   // 3. Create user in Supabase Auth
-  const { data: authData, error: authError } =
-    await supabaseAdmin.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
-      user_metadata: {
-        full_name: fullName,
-        role: "parent",
-        daycare_id: room.daycare_id,
-      },
-    });
+  let userId: string;
+  try {
+    const { data: authData, error: authError } =
+      await supabaseAdmin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: {
+          full_name: fullName,
+          role: "parent",
+        },
+      });
 
-  if (authError) {
+    if (authError) {
+      console.error("Auth create user error:", authError);
+      return {
+        success: false,
+        error: authError.message || "Failed to create account",
+      };
+    }
+
+    userId = authData.user.id;
+  } catch (err) {
+    console.error("Unexpected error creating user:", err);
     return {
       success: false,
-      error: authError.message || "Failed to create account",
+      error: "Database error creating new user",
     };
   }
-
-  const userId = authData.user.id;
 
   // 4. Insert into users table
   const { error: userError } = await supabaseAdmin.from("users").insert({
