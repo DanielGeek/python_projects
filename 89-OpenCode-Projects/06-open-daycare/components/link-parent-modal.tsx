@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { createInvitationAction } from "@/app/actions/invitations";
 
 const RELATIONSHIPS = ["mom", "dad", "guardian"] as const;
@@ -37,15 +37,28 @@ export default function LinkParentModal({
   const [error, setError] = useState("");
   const modalRef = useRef<HTMLDivElement>(null);
 
+  const resetForm = useCallback(() => {
+    setEmail("");
+    setRelationship("mom");
+    setEmailError("");
+    setError("");
+    setIsSending(false);
+  }, []);
+
+  const handleClose = useCallback(() => {
+    resetForm();
+    onClose();
+  }, [resetForm, onClose]);
+
   // Close on Escape
   useEffect(() => {
     if (!isOpen) return;
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") handleClose();
     }
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, handleClose]);
 
   // Prevent body scroll when modal is open
   useEffect(() => {
@@ -56,18 +69,8 @@ export default function LinkParentModal({
     };
   }, [isOpen]);
 
-  // Reset state when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      setEmail("");
-      setRelationship("mom");
-      setEmailError("");
-      setError("");
-      setIsSending(false);
-    }
-  }, [isOpen]);
-
-  const isSendEnabled = email.trim().length > 0 && isValidEmail(email) && !isSending;
+  const isSendEnabled =
+    email.trim().length > 0 && isValidEmail(email) && !isSending;
 
   const handleEmailChange = (value: string) => {
     setEmail(value);
@@ -92,8 +95,7 @@ export default function LinkParentModal({
     const result = await createInvitationAction(formData);
 
     if (result.success) {
-      setEmail("");
-      setRelationship("mom");
+      resetForm();
       onClose();
     } else {
       setError(result.error || "Something went wrong. Please try again.");
@@ -106,7 +108,7 @@ export default function LinkParentModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-5 md:p-10 overflow-y-auto"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         ref={modalRef}
@@ -126,7 +128,7 @@ export default function LinkParentModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Close modal"
             className="flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-[10px] bg-[#F0E6D8] text-[#94887B] transition-colors hover:bg-[#EADFD0]"
           >

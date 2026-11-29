@@ -118,7 +118,7 @@ Conventions:
 
 ## Acceptance criteria
 
-- [ ] `npm run build` and `npm run lint` pass without errors.
+- [x] `npm run build` and `npm run lint` pass without errors.
 - [x] Migration for enums applies cleanly (enums exist).
 - [x] Migration `006_create_parent_invitations` applies cleanly (table exists, RLS enabled).
 - [x] Migration `007_create_parent_children` applies cleanly (table exists, RLS enabled, unique constraint works).
