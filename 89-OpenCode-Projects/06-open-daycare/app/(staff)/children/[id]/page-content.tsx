@@ -196,6 +196,7 @@ export default function ChildProfileContent({
       <LinkParentModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+        childId={child.id}
         childName={child.full_name}
       />
     </>
