@@ -1,8 +1,26 @@
 import Link from "next/link";
 import LoginCarousel from "@/components/auth/LoginCarousel";
 import LoginForm from "./LoginForm";
+import { Suspense } from "react";
 
-export default function LoginPage() {
+type Props = {
+  searchParams: Promise<{ activated?: string }>;
+};
+
+async function SuccessMessage({ searchParams }: { searchParams: Promise<{ activated?: string }> }) {
+  const { activated } = await searchParams;
+  const showSuccessMessage = activated === "true";
+
+  if (!showSuccessMessage) return null;
+
+  return (
+    <div className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-[14px] py-3 px-4 mb-6 text-[#065F46] text-sm text-center">
+      Account activated! You can now sign in.
+    </div>
+  );
+}
+
+export default function LoginPage({ searchParams }: Props) {
   return (
     <div className="min-h-screen grid grid-cols-1 md:grid-cols-[1.05fr_1fr] bg-[#FBF4EC]">
       {/* Hero Section */}
@@ -66,6 +84,11 @@ export default function LoginPage() {
           <p className="mb-7 text-[15px] text-[#94887B]">
             Sign in to see how today went.
           </p>
+
+          {/* Success message */}
+          <Suspense fallback={null}>
+            <SuccessMessage searchParams={searchParams} />
+          </Suspense>
 
           <LoginForm />
 

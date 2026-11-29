@@ -2,6 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
+import { createClient as createAdminClient } from "@supabase/supabase-js";
 
 export type InvitationRow = {
   id: string;
@@ -94,4 +95,59 @@ export function generateInvitationCode(): string {
     code += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return code;
+}
+
+export type InvitationWithChild = InvitationRow & {
+  children: {
+    full_name: string;
+    room_id: string;
+  };
+};
+
+/**
+ * Finds an invitation by code. No authentication required.
+ * Used for account activation page.
+ */
+export async function findInvitationByCode(
+  code: string
+): Promise<InvitationWithChild | null> {
+  const supabaseAdmin = createAdminClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    }
+  );
+
+  const { data, error } = await supabaseAdmin
+    .from("parent_invitations")
+    .select("*, children!inner(full_name, room_id)")
+    .eq("code", code.toUpperCase())
+    .eq("status", "pending")
+    .gte("expires_at", new Date().toISOString())
+    .single();
+
+  if (error) {
+    // Check if it's expired or invalid
+    const { data: anyInvitation } = await supabaseAdmin
+      .from("parent_invitations")
+      .select("status, expires_at")
+      .eq("code", code.toUpperCase())
+      .single();
+
+    if (anyInvitation) {
+      if (anyInvitation.status === "accepted") {
+        return null; // Already used
+      }
+      if (new Date(anyInvitation.expires_at) < new Date()) {
+        return null; // Expired
+      }
+    }
+    return null;
+  }
+
+  return data;
 }
