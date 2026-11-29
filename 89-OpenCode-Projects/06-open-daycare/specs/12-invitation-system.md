@@ -124,8 +124,8 @@ Conventions:
 - [x] Migration `007_create_parent_children` applies cleanly (table exists, RLS enabled, unique constraint works).
 - [x] `lib/email/resend.ts` exports a Resend client initialized with `RESEND_API_KEY`.
 - [x] Email template `lib/email/templates/invitation.tsx` renders with child name, daycare name, code, and activation link.
-- [ ] Server action `createInvitation` validates input, generates a unique 6-char code, inserts a row into `parent_invitations`, and sends an email.
-- [ ] Duplicate pending invitation for the same `(child_id, email)` is rejected with an error.
+- [x] Server action `createInvitation` validates input, generates a unique 6-char code, inserts a row into `parent_invitations`, and sends an email.
+- [x] Duplicate pending invitation for the same `(child_id, email)` is rejected with an error.
 - [ ] Modal calls `createInvitation` on "Send invitation" instead of just closing.
 - [ ] Modal shows a loading state while the server action is running.
 - [ ] Modal shows an error message if the server action fails.

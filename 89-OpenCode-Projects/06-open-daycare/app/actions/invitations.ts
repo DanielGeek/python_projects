@@ -1,0 +1,140 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { createClient } from "@/utils/supabase/server";
+import { render } from "@react-email/components";
+import { resend } from "@/lib/email/resend";
+import InvitationEmail from "@/lib/email/templates/invitation";
+import { createInvitationSchema } from "@/lib/validations/invitations";
+import {
+  findPendingInvitation,
+  insertInvitation,
+  generateInvitationCode,
+} from "@/lib/queries/invitations";
+
+export async function createInvitationAction(formData: FormData) {
+  const rawValues = {
+    childId: formData.get("childId"),
+    email: formData.get("email"),
+    relationship: formData.get("relationship"),
+  };
+
+  const validatedFields = createInvitationSchema.safeParse({
+    childId: rawValues.childId,
+    email: rawValues.email,
+    relationship: rawValues.relationship,
+  });
+
+  if (!validatedFields.success) {
+    return { success: false, error: "Please fill in all fields correctly" };
+  }
+
+  const { childId, email, relationship } = validatedFields.data;
+
+  // Get current user
+  const cookieStore = await cookies();
+  const supabase = createClient(cookieStore);
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "You must be logged in to send invitations" };
+  }
+
+  // Get user's daycare info for the email
+  const { data: userData } = await supabase
+    .from("users")
+    .select("full_name")
+    .eq("id", user.id)
+    .single();
+
+  if (!userData) {
+    return { success: false, error: "User profile not found" };
+  }
+
+  // Check for existing pending invitation
+  const existing = await findPendingInvitation(childId, email);
+  if (existing) {
+    return {
+      success: false,
+      error: "A pending invitation already exists for this email",
+    };
+  }
+
+  // Generate code and expiration
+  const code = generateInvitationCode();
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(); // 7 days
+
+  // Insert invitation
+  const invitation = await insertInvitation({
+    child_id: childId,
+    inviter_id: user.id,
+    email,
+    code,
+    relationship,
+    expires_at: expiresAt,
+  });
+
+  if (!invitation) {
+    return { success: false, error: "Failed to create invitation. Please try again." };
+  }
+
+  // Get child and daycare info for the email
+  const { data: child } = await supabase
+    .from("children")
+    .select("full_name, room_id")
+    .eq("id", childId)
+    .single();
+
+  if (!child) {
+    return { success: false, error: "Child not found" };
+  }
+
+  const { data: room } = await supabase
+    .from("rooms")
+    .select("daycare_id")
+    .eq("id", child.room_id)
+    .single();
+
+  if (!room) {
+    return { success: false, error: "Room not found" };
+  }
+
+  const { data: daycare } = await supabase
+    .from("daycares")
+    .select("name")
+    .eq("id", room.daycare_id)
+    .single();
+
+  if (!daycare) {
+    return { success: false, error: "Daycare not found" };
+  }
+
+  // Send email
+  const activationUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/activate-account?code=${code}`;
+
+  const emailHtml = await render(
+    InvitationEmail({
+      parentName: email, // We don't have the parent's name yet, use email as placeholder
+      childName: child.full_name,
+      daycareName: daycare.name,
+      invitationCode: code,
+      activationUrl,
+    })
+  );
+
+  const { error: emailError } = await resend.emails.send({
+    from: "OpenDayCare <onboarding@resend.dev>",
+    to: email,
+    subject: `You're invited to follow ${child.full_name}'s day at ${daycare.name}`,
+    html: emailHtml,
+  });
+
+  if (emailError) {
+    console.error("Error sending invitation email:", emailError);
+    return { success: false, error: "Failed to send invitation email. Please try again." };
+  }
+
+  return { success: true, code };
+}
