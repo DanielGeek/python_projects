@@ -165,14 +165,23 @@ supabase link --project-ref <your-project-ref>
 
 Find your project ref in the Supabase Dashboard URL: `https://supabase.com/dashboard/project/<ref>`
 
-### 4. Configure MCP in your editor
+### 4. Configure MCP authentication in OpenCode
 
-Add the Supabase MCP server to your OpenCode/Claude configuration. The MCP server will use your Supabase CLI authentication automatically.
+Authenticate the Supabase MCP server:
 
-For team members, each person needs to:
-1. Install Supabase CLI: `npm install -g supabase`
-2. Login: `supabase login`
-3. Link the project: `supabase link --project-ref <project-ref>`
+```bash
+opencode mcp auth supabase
+```
+
+This connects OpenCode to your Supabase project so the AI assistant can run migrations, execute queries, and manage your database.
+
+### 5. Team setup
+
+For each team member, run:
+1. `npm install -g supabase`
+2. `supabase login`
+3. `supabase link --project-ref <project-ref>`
+4. `opencode mcp auth supabase`
 
 ## Features
 
