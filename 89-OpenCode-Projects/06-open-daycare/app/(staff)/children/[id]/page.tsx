@@ -1,5 +1,7 @@
+"use cache: private";
+
 import { notFound } from "next/navigation";
-import { mockChildProfiles } from "@/lib/mock-children";
+import { getChildById } from "@/lib/queries/children";
 import ChildProfileContent from "./page-content";
 
 export const instant = false;
@@ -12,11 +14,11 @@ export default async function ChildProfilePage({
   params,
 }: ChildProfilePageProps) {
   const { id } = await params;
-  const profile = mockChildProfiles[id];
+  const child = await getChildById(id);
 
-  if (!profile) {
+  if (!child) {
     notFound();
   }
 
-  return <ChildProfileContent profile={profile} />;
+  return <ChildProfileContent child={child} />;
 }

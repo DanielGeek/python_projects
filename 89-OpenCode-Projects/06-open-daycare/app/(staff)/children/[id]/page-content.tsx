@@ -2,26 +2,67 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChildProfile } from "@/lib/mock-children";
 import { Avatar } from "@/components/avatar";
 import HealthNote from "@/components/health-note";
 import InfoCard from "@/components/info-card";
 import ParentRow from "@/components/parent-row";
 import LinkParentModal from "@/components/link-parent-modal";
+import { calculateAge, formatDate } from "@/lib/utils/date";
+import type { ChildWithRoom } from "@/lib/queries/children";
 
 type ChildProfileContentProps = {
-  profile: ChildProfile;
+  child: ChildWithRoom;
 };
 
+// Deterministic color generator from name
+function getColorFromName(name: string): { bg: string; text: string } {
+  const colors = [
+    { bg: "#FBD8CC", text: "#D9684A" },
+    { bg: "#CFEBD8", text: "#3E9B6C" },
+    { bg: "#E7DCF6", text: "#7B5FC0" },
+    { bg: "#F9D2DE", text: "#C56486" },
+    { bg: "#F7E7A6", text: "#9A7B1E" },
+    { bg: "#CCD8F4", text: "#4E72C8" },
+    { bg: "#D4E8E0", text: "#5A8F7B" },
+    { bg: "#FDE4D0", text: "#C4835A" },
+  ];
+
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+
+  const index = Math.abs(hash) % colors.length;
+  return colors[index];
+}
+
 export default function ChildProfileContent({
-  profile,
+  child,
 }: ChildProfileContentProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  const colors = getColorFromName(child.full_name);
+  const initial = child.full_name.charAt(0).toUpperCase();
+  const age = calculateAge(child.birth_date);
+  const subtitle = `${age} · ${child.rooms.name}`;
+
   const infoRows = [
-    { label: "Date of birth", value: profile.dob },
-    { label: "Room", value: profile.room },
-    { label: "Enrolled", value: profile.enrolled },
+    { label: "Date of birth", value: formatDate(child.birth_date) },
+    { label: "Room", value: child.rooms.name },
+    { label: "Enrolled", value: formatDate(child.enrolled_at) },
+  ];
+
+  // Mock parents for now (will be replaced in future spec)
+  const mockParents = [
+    {
+      name: "Lucy Fernandez",
+      initial: "L",
+      avatarColor: "#FBD8CC",
+      textColor: "#D9684A",
+      relation: "Mom",
+      status: "active" as const,
+      statusText: "active",
+    },
   ];
 
   return (
@@ -52,17 +93,17 @@ export default function ChildProfileContent({
             {/* Header */}
             <div className="flex items-center gap-[18px]">
               <Avatar
-                size={profile.avatarSize as 84}
-                backgroundColor={profile.avatarColor}
-                color={profile.textColor}
-                initial={profile.initial}
+                size={84}
+                backgroundColor={colors.bg}
+                color={colors.text}
+                initial={initial}
               />
               <div className="min-w-0 flex-1">
                 <h1 className="font-display text-[28px] font-semibold text-foreground">
-                  {profile.name}
+                  {child.full_name}
                 </h1>
                 <p className="mt-[3px] text-[15px] text-[#94887B]">
-                  {profile.subtitle}
+                  {subtitle}
                 </p>
               </div>
               <Link
@@ -74,7 +115,7 @@ export default function ChildProfileContent({
             </div>
 
             {/* Health note */}
-            <HealthNote note={profile.healthNote} />
+            <HealthNote note={child.medical_notes || ""} />
 
             {/* Info card */}
             <InfoCard rows={infoRows} />
@@ -112,7 +153,7 @@ export default function ChildProfileContent({
                 LINKED PARENTS
               </div>
               <div className="flex flex-col gap-[14px]">
-                {profile.parents.map((parent) => (
+                {mockParents.map((parent) => (
                   <ParentRow key={parent.name} parent={parent} />
                 ))}
                 <button
@@ -155,7 +196,7 @@ export default function ChildProfileContent({
       <LinkParentModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        childName={profile.name}
+        childName={child.full_name}
       />
     </>
   );
