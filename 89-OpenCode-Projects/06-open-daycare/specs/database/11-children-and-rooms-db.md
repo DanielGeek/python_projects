@@ -1,6 +1,6 @@
 # SPEC 11 — Children and rooms from database
 
-> **Status:** Implemented
+> **Status:** Completed
 > **Depends on:** SPEC 02, SPEC 04, SPEC 07, SPEC 08, SPEC 10
 > **Date:** 2026-11-28
 > **Objective:** Replace mock children data with real database queries against `rooms` and `children` tables, seed 3 default rooms, make `/children` display children grouped by room, convert `/add-child` to a real create form, and add an empty state when no children exist.
@@ -103,7 +103,7 @@ Conventions:
 - [x] Room dropdown in `/add-child` populated from `rooms` table.
 - [x] Allergy tags split by commas, stored as `text[]`.
 - [x] `/children/[id]` with UUID loads profile from DB with computed age.
-- [x] `/children/[id]` with invalid UUID shows "Child not found" fallback.
+- [x] `/children/[id]` with invalid UUID shows 404 not-found fallback.
 - [x] Search filters children in real time (case-insensitive).
 - [x] No `mockChildren` or `mockChildProfiles` imports in children pages.
 - [x] ChildCard displays real data: name, age, room, allergy tags.
