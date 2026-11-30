@@ -1,6 +1,6 @@
 # SPEC 16 — Post audience table
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** SPEC 14
 > **Date:** 2026-11-30
 > **Objective:** Create the `post_audience` table to track which children a post is directed to, supporting the "entire room vs specific children" targeting from SPEC 06.
