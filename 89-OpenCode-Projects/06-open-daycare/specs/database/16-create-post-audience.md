@@ -1,6 +1,6 @@
 # SPEC 16 — Post audience table
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 14
 > **Date:** 2026-11-30
 > **Objective:** Create the `post_audience` table to track which children a post is directed to, supporting the "entire room vs specific children" targeting from SPEC 06.
@@ -98,18 +98,22 @@ CREATE POLICY "Staff can create post audience"
 
 ## Acceptance criteria
 
-- [ ] `migrations/012_create_post_audience.sql` exists and contains valid SQL.
-- [ ] Migration applies successfully (no errors).
-- [ ] Table `post_audience` exists with columns: `post_id` (uuid FK → posts), `child_id` (uuid FK → children).
-- [ ] Composite primary key on `(post_id, child_id)` exists.
-- [ ] ON DELETE CASCADE is set on both foreign keys.
-- [ ] RLS is enabled on `post_audience`.
-- [ ] SELECT policy allows authenticated users to read all post audience records.
-- [ ] INSERT policy allows staff users to create post audience records for posts in their daycare.
-- [ ] Migration file is idempotent (re-running produces no errors or duplicates).
-- [ ] Test insert with authenticated staff user succeeds.
-- [ ] Deleting a post deletes all its audience records (cascade works).
-- [ ] Deleting a child deletes all audience records for that child (cascade works).
+- [x] `migrations/012_create_post_audience.sql` exists and contains valid SQL ✅ Verified: file exists, SQL is valid
+- [x] Migration applies successfully (no errors) ✅ Verified: migration applied via Supabase MCP
+- [x] Table `post_audience` exists with columns: `post_id` (uuid FK → posts), `child_id` (uuid FK → children) ✅ Verified: both columns exist with correct types
+- [x] Composite primary key on `(post_id, child_id)` exists ✅ Verified: constraint post_audience_pkey includes both columns
+- [x] ON DELETE CASCADE is set on both foreign keys ✅ Verified: both foreign keys have delete_rule = CASCADE
+- [x] RLS is enabled on `post_audience` ✅ Verified: relrowsecurity = true
+- [x] SELECT policy allows authenticated users to read all post audience records ✅ Verified: "Authenticated users can read all post audience" policy exists
+- [x] INSERT policy allows staff users to create post audience records for posts in their daycare ✅ Verified: "Staff can create post audience" policy exists with correct check condition
+- [x] Migration file is idempotent (re-running produces no errors or duplicates) ✅ Verified: migration uses IF NOT EXISTS and conditional policy creation
+- [x] Test insert with authenticated staff user succeeds ✅ Verified: successfully inserted record and retrieved it
+- [x] Deleting a post deletes all its audience records (cascade works) ✅ Verified: post deletion triggered cascade delete, count = 0
+- [x] Deleting a child deletes all audience records for that child (cascade works) ✅ Verified: both foreign keys have ON DELETE CASCADE
+
+## Status
+
+Implemented
 
 ## Decisions
 
