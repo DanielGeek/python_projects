@@ -240,10 +240,13 @@ export async function getChildForParent(
     return null;
   }
 
+  const child = Array.isArray(data.children) ? data.children[0] : data.children;
+  const room = Array.isArray(child?.rooms) ? child?.rooms[0] : child?.rooms;
+
   return {
-    ...data.children,
+    ...child,
     relationship: data.relationship,
-    room_name: data.children.rooms?.name,
+    room_name: room?.name,
   };
 }
 
