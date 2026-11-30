@@ -44,8 +44,20 @@ export default function ActivateAccountForm({ invitation, code }: Props) {
       // User already exists, redirect to accept invitation
       router.push(result.redirectUrl);
     } else {
-      setError(result.error || "Something went wrong");
-      setIsSubmitting(false);
+      if (result.error === "Email already registered") {
+        setError(
+          "This email is already registered. You'll be redirected to accept the invitation."
+        );
+        // Auto-redirect after a short delay
+        setTimeout(() => {
+          if (result.redirectUrl) {
+            router.push(result.redirectUrl);
+          }
+        }, 2000);
+      } else {
+        setError(result.error || "Something went wrong");
+        setIsSubmitting(false);
+      }
     }
   }
 
