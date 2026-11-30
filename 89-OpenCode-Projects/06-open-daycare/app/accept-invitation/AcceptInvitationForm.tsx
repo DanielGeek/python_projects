@@ -25,12 +25,19 @@ export default function AcceptInvitationForm({ invitation, code }: Props) {
     setIsSubmitting(true);
     setError("");
 
-    const result = await acceptInvitation(code);
+    try {
+      const result = await acceptInvitation(code);
+      console.log("Accept invitation result:", result);
 
-    if (result.success) {
-      router.push("/family/feed?invitation=accepted");
-    } else {
-      setError(result.error || "Something went wrong");
+      if (result.success) {
+        router.push("/family/feed?invitation=accepted");
+      } else {
+        setError(result.error || "Something went wrong");
+        setIsSubmitting(false);
+      }
+    } catch (err) {
+      console.error("Error accepting invitation:", err);
+      setError("An unexpected error occurred");
       setIsSubmitting(false);
     }
   }
