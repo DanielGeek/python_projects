@@ -25,7 +25,7 @@ export async function uploadPostImage(
   const filename = `${postId}/${position}.${extension}`;
 
   // Upload to storage
-  const { data, error } = await supabase.storage
+  const { error } = await supabase.storage
     .from("post-images")
     .upload(filename, compressed, {
       contentType: file.type,
@@ -138,7 +138,7 @@ export async function createPost(formData: FormData) {
     const roomId = rooms[0].id;
 
     // Upload images first (if any)
-    let uploadedImages: { url: string; position: number }[] = [];
+    const uploadedImages: { url: string; position: number }[] = [];
 
     if (files.length > 0) {
       // We need to create the post first to get the post ID

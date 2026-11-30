@@ -101,7 +101,7 @@ export async function acceptInvitation(code: string) {
     // Already linked, just mark invitation as accepted
     await supabaseAdmin
       .from("parent_invitations")
-      .update({ status: "accepted", accepted_at: new Date().toISOString() })
+      .update({ status: "accepted" })
       .eq("id", invitation.id);
 
     return { success: true };
@@ -125,7 +125,7 @@ export async function acceptInvitation(code: string) {
   // Mark invitation as accepted
   const { error: updateError } = await supabaseAdmin
     .from("parent_invitations")
-    .update({ status: "accepted", accepted_at: new Date().toISOString() })
+    .update({ status: "accepted" })
     .eq("id", invitation.id);
 
   if (updateError) {

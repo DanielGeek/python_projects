@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import AcceptInvitationForm from "./AcceptInvitationForm";
-import SignOutAndRedirect from "./SignOutAndRedirect";
 import { findInvitationByCode } from "@/lib/queries/invitations";
 import { io } from "next/cache";
 import { cookies } from "next/headers";

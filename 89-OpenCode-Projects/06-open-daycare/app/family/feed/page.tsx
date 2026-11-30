@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
-import { getPostsForParent } from "@/lib/queries/family";
+import { getPostsForParent, getParentChildIds } from "@/lib/queries/family";
 import { FamilyPostCard } from "@/components/family-post-card";
 
 async function FamilyFeedContent() {
@@ -32,7 +32,11 @@ async function FamilyFeedContent() {
   }
 
   // Get posts for this parent's children
-  const posts = await getPostsForParent(user.id);
+  const [posts, childIds] = await Promise.all([
+    getPostsForParent(user.id),
+    getParentChildIds(user.id),
+  ]);
+  const noChildren = childIds.length === 0;
 
   return (
     <div className="mx-auto max-w-[720px] px-5 py-8 pb-24 md:px-10">
@@ -58,15 +62,27 @@ async function FamilyFeedContent() {
       </div>
 
       {posts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-[20px] border border-line bg-surface p-12 text-center">
-          <div className="mb-4 text-[48px]">📭</div>
-          <h2 className="m-0 mb-2 text-[18px] font-bold text-foreground">
-            No posts yet
-          </h2>
-          <p className="m-0 text-[15px] text-muted">
-            When your children&apos;s teachers post updates, they&apos;ll appear here.
-          </p>
-        </div>
+        noChildren ? (
+          <div className="flex flex-col items-center justify-center rounded-[20px] border border-line bg-surface p-12 text-center">
+            <div className="mb-4 text-[48px]">👨‍👩‍👧‍👦</div>
+            <h2 className="m-0 mb-2 text-[18px] font-bold text-foreground">
+              No children linked
+            </h2>
+            <p className="m-0 text-[15px] text-muted">
+              Your children will appear here once they&apos;re linked to your account.
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center rounded-[20px] border border-line bg-surface p-12 text-center">
+            <div className="mb-4 text-[48px]">📭</div>
+            <h2 className="m-0 mb-2 text-[18px] font-bold text-foreground">
+              No posts yet
+            </h2>
+            <p className="m-0 text-[15px] text-muted">
+              When your children&apos;s teachers post updates, they&apos;ll appear here.
+            </p>
+          </div>
+        )
       ) : (
         <div className="flex flex-col gap-4">
           {posts.map((post) => (

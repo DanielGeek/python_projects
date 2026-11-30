@@ -50,3 +50,7 @@ Migrations use `IF NOT EXISTS` and `ON CONFLICT DO NOTHING` where applicable, so
 | 007 | `007_create_parent_children.sql`      | Creates `parent_children` table + RLS + indexes                    |
 | 008 | `008_parent_rls_policies.sql`         | Updates children RLS policies (parent vs staff access)             |
 | 009 | `009_fix_rooms_unique_constraint.sql` | Adds unique constraint on rooms(daycare_id, name) + fixes seed data |
+| 010 | `010_create_posts.sql`                | Creates `posts` table + post_type enum + RLS + indexes             |
+| 011 | `011_create_post_images.sql`          | Creates `post_images` table + RLS + index                          |
+| 012 | `012_create_post_audience.sql`        | Creates `post_audience` table + RLS                                |
+| 013 | `013_tighten_rls_and_signup.sql`      | Limits reads by role and daycare, removes the sign-up trigger      |

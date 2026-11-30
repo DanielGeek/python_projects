@@ -4,6 +4,32 @@ import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
 import type { PostWithImages } from "./posts";
 
+export type ParentChildSummary = {
+  id: string;
+  full_name: string;
+  birth_date: string;
+  room_id: string | null;
+  room_name: string | undefined;
+  relationship: "mom" | "dad" | "guardian";
+};
+
+export type ParentChildDetail = ParentChildSummary & {
+  enrolled_at: string;
+  medical_notes: string | null;
+  allergy_tags: string[] | null;
+  photo_consent: boolean;
+  status: "active" | "archived";
+};
+
+export type ParentAccount = {
+  id: string;
+  full_name: string;
+  avatar_url: string | null;
+  email: string | undefined;
+  daycare_id: string;
+  children: ParentChildSummary[];
+};
+
 /**
  * Get all child IDs linked to a parent via parent_children table.
  */
@@ -162,7 +188,7 @@ export async function getPostsForParent(
  */
 export async function getChildrenForParent(
   parentId: string
-): Promise<any[]> {
+): Promise<ParentChildSummary[]> {
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
 
@@ -188,7 +214,7 @@ export async function getChildrenForParent(
     return [];
   }
 
-  return data?.map((row: any) => {
+  return data?.map((row) => {
     const child = Array.isArray(row.children) ? row.children[0] : row.children;
     const room = Array.isArray(child?.rooms) ? child?.rooms[0] : child?.rooms;
     
@@ -209,7 +235,7 @@ export async function getChildrenForParent(
 export async function getChildForParent(
   parentId: string,
   childId: string
-): Promise<any | null> {
+): Promise<ParentChildDetail | null> {
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
 
@@ -255,7 +281,7 @@ export async function getChildForParent(
  */
 export async function getParentAccountData(
   parentId: string
-): Promise<any | null> {
+): Promise<ParentAccount | null> {
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
 

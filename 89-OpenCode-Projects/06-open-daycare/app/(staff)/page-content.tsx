@@ -10,9 +10,8 @@ type StaffHomeContentProps = {
   initialPosts: PostWithImages[];
 };
 
-export default function StaffHomeContent({ initialPosts }: StaffHomeContentProps) {
+export default function StaffHomeContent({ initialPosts: posts }: StaffHomeContentProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [posts, setPosts] = useState<PostWithImages[]>(initialPosts);
 
   const handlePostCreated = () => {
     // Refresh the page to get the new post
