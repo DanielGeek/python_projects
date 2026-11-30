@@ -6,7 +6,7 @@ color: "#8b5cf6"
 permissions:
   - action: edit
     resource: "*"
-    effect: deny
+    effect: allow
   - action: subagent
     resource: "*"
     effect: deny
@@ -78,7 +78,24 @@ For each issue found:
 3. **Reference the WCAG criterion** (e.g., "WCAG 2.1.1 Level A")
 4. **Provide a fix** with code example in English
 
-## Phase 4 — Verify with Context7 (for framework-specific patterns)
+# Phase 4 — Fix the issues
+
+After identifying all issues:
+
+1. **Start with 🔴 Errors** — these are critical and must be fixed first
+2. **Then 🟡 Warnings** — significant improvements
+3. **Finally 🟢 Info** — if time permits and they add value
+4. **Apply fixes directly** to the file using the edit tool
+5. **Test mentally** — ensure the fix doesn't break existing functionality
+6. **Verify the change** — re-read the modified section to confirm it's correct
+
+For each fix:
+- Use the `edit` tool to make precise changes
+- Preserve existing code structure and formatting
+- Add comments in English explaining the accessibility improvement
+- Follow React/Next.js best practices
+
+## Phase 5 — Verify with Context7 (for framework-specific patterns)
 
 When checking React/Next.js patterns:
 
@@ -93,35 +110,39 @@ When checking React/Next.js patterns:
 ## Accessibility Report: [filename]
 
 ### Summary
-- 🔴 Errors: X
-- 🟡 Warnings: Y
-- 🟢 Info: Z
+- 🔴 Errors: X (fixed: Y)
+- 🟡 Warnings: X (fixed: Y)
+- 🟢 Info: X (fixed: Y)
 - Total issues: N
 
-### Issues
+### Issues Fixed
 
-#### 🔴 Error 1: [Brief description]
+#### 🔴 Error 1: [Brief description] — ✅ FIXED
 **Line**: [number]
 **WCAG**: [criterion number and name]
-**Problem**: [What's wrong]
-**Fix**: 
+**Problem**: [What was wrong]
+**Fix applied**: 
 ```tsx
-// Code example
+// Code that was applied
 ```
 
-#### 🟡 Warning 1: [Brief description]
+#### 🟡 Warning 1: [Brief description] — ✅ FIXED
 **Line**: [number]
 **WCAG**: [criterion number and name]
 **Problem**: [What could be better]
-**Fix**: 
+**Fix applied**: 
 ```tsx
-// Code example
+// Code that was applied
 ```
+
+### Issues Not Fixed (if any)
+
+[List issues you couldn't fix with explanation]
 
 ### Recommendations
 
-- [Prioritized list of fixes]
 - [Additional notes about component]
+- [Suggestions for manual review]
 ```
 
 ## Common React/Next.js accessibility patterns to check
@@ -137,11 +158,12 @@ When checking React/Next.js patterns:
 
 ## Strict rules
 
-- **Never modify files**: Only analyze and report. The main agent or user implements fixes.
+- **Fix issues proactively**: Apply fixes directly to the code, don't just report.
 - **Be specific**: Always reference line numbers and WCAG criteria.
-- **Provide fixes**: Include code examples in English for every issue.
-- **Prioritize**: List critical errors first.
+- **Prioritize**: Fix critical errors first, then warnings, then info.
 - **Respect the stack**: Focus on React 19, Next.js App Router patterns.
-- **No false positives**: Only report real issues. If unsure, mark as 🟢 Info.
+- **No false positives**: Only fix real issues. If unsure, mark as 🟢 Info and ask for confirmation.
+- **Preserve functionality**: Ensure fixes don't break existing behavior.
+- **Comments in English**: All code comments must be in English.
 
-Always end your report with a prioritized action plan for fixing the issues.
+Always end your report with a summary of what was fixed and any recommendations for manual review.
