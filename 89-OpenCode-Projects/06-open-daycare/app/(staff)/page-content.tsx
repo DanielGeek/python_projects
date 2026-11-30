@@ -3,11 +3,21 @@
 import { useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { PostCard } from "@/components/post-card";
-import { mockFeedPosts } from "@/lib/mock-feed";
 import CreatePostModal from "@/components/create-post-modal";
+import type { PostWithImages } from "@/lib/queries/posts";
 
-export default function StaffHomeContent() {
+type StaffHomeContentProps = {
+  initialPosts: PostWithImages[];
+};
+
+export default function StaffHomeContent({ initialPosts }: StaffHomeContentProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [posts, setPosts] = useState<PostWithImages[]>(initialPosts);
+
+  const handlePostCreated = () => {
+    // Refresh the page to get the new post
+    window.location.reload();
+  };
 
   return (
     <>
@@ -55,16 +65,29 @@ export default function StaffHomeContent() {
           <span className="h-px flex-1 bg-[#E7DAC8]" />
         </div>
 
-        <div className="flex flex-col gap-4">
-          {mockFeedPosts.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))}
-        </div>
+        {posts.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <div className="mb-4 text-6xl">📷</div>
+            <p className="text-lg font-medium text-muted-strong">
+              No posts yet
+            </p>
+            <p className="mt-2 text-sm text-muted">
+              Share a moment with the daycare families
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {posts.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))}
+          </div>
+        )}
       </div>
 
       <CreatePostModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+        onPostCreated={handlePostCreated}
       />
     </>
   );
