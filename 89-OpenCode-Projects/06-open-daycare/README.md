@@ -208,6 +208,52 @@ This project uses a spec-driven workflow:
 
 See `specs/` for existing specs and `.agents/skills/spec/SKILL.md` for the workflow.
 
+## OpenSpec Workflow
+
+[OpenSpec](https://openspec.dev/) is also set up in this project. It is separate from the `/spec` workflow above and keeps its files in `openspec/`, not `specs/`. Use one workflow per change.
+
+OpenSpec 2.x has **no `/opsx:*` slash commands**. It works through skills: in OpenCode, mention a skill with `@skill-id` or ask for it in plain words.
+
+### Setup
+
+```bash
+openspec --version                 # this guide was written for 2.2.0
+openspec init --tools opencode     # only for a project without an openspec/ folder
+openspec update                    # refresh the skills after upgrading the CLI
+openspec doctor                    # check the project setup
+```
+
+This project is already initialized. When adopting OpenSpec in an existing project, first describe its stack and conventions under `context:` in `openspec/config.yaml`.
+
+You do not need to document the whole app up front. `openspec/specs/` starts empty and grows as each change is archived.
+
+### Flow for each change
+
+Create a branch first (`git switch -c <change-name>`), then run these in the OpenCode chat:
+
+| Step | Prompt | Result |
+|------|--------|--------|
+| 1. Explore (optional) | `@openspec-explore how do notices work today?` | Discussion only, no code |
+| 2. Propose | `@openspec-propose add-notice-read-receipts: <what and why>` | `proposal.md`, delta specs, `design.md`, `tasks.md` in `openspec/changes/<name>/` |
+| 3. Review | Read those files yourself | Approved plan |
+| 3b. Adjust (if needed) | `@openspec-update-change <name>: <what to change>` | Revised plan, no code |
+| 4. Apply | `@openspec-apply-change <name>` | Code written, tasks checked off |
+| 5. Verify | `npm run lint && npm run build` (terminal), then try the feature | Confirmed behavior |
+| 6. Archive | `@openspec-archive-change <name>` | `openspec/specs/` updated, change moved to `openspec/changes/archive/` |
+
+Use `@openspec-sync-specs <name>` only to update the main specs while keeping the change open. If you are not sure what to do next, use `@openspec`.
+
+### Terminal commands
+
+| Command | Description |
+|---------|-------------|
+| `openspec list` | List active changes |
+| `openspec list --specs` | List main specs |
+| `openspec show <name>` | Show a change or spec |
+| `openspec status --change <name>` | Show which planning files are done |
+| `openspec validate <name>` | Validate a change or spec |
+| `openspec view` | Interactive dashboard |
+
 ## License
 
 Private project. All rights reserved.
