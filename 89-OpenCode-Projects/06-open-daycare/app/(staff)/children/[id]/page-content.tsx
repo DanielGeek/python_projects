@@ -9,9 +9,17 @@ import ParentRow from "@/components/parent-row";
 import LinkParentModal from "@/components/link-parent-modal";
 import { calculateAge, formatDate } from "@/lib/utils/date";
 import type { ChildWithRoom } from "@/lib/queries/children";
+import type { ChildParent } from "@/lib/queries/parents";
 
 type ChildProfileContentProps = {
   child: ChildWithRoom;
+  parents: ChildParent[];
+};
+
+const RELATIONSHIP_LABELS: Record<ChildParent["relationship"], string> = {
+  mom: "Mom",
+  dad: "Dad",
+  guardian: "Guardian",
 };
 
 // Deterministic color generator from name
@@ -38,6 +46,7 @@ function getColorFromName(name: string): { bg: string; text: string } {
 
 export default function ChildProfileContent({
   child,
+  parents,
 }: ChildProfileContentProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -50,19 +59,6 @@ export default function ChildProfileContent({
     { label: "Date of birth", value: formatDate(child.birth_date) },
     { label: "Room", value: child.rooms.name },
     { label: "Enrolled", value: formatDate(child.enrolled_at) },
-  ];
-
-  // Mock parents for now (will be replaced in future spec)
-  const mockParents = [
-    {
-      name: "Lucy Fernandez",
-      initial: "L",
-      avatarColor: "#FBD8CC",
-      textColor: "#D9684A",
-      relation: "Mom",
-      status: "active" as const,
-      statusText: "active",
-    },
   ];
 
   return (
@@ -153,9 +149,24 @@ export default function ChildProfileContent({
                 LINKED PARENTS
               </div>
               <div className="flex flex-col gap-[14px]">
-                {mockParents.map((parent) => (
-                  <ParentRow key={parent.name} parent={parent} />
-                ))}
+                {parents.map((parent) => {
+                  const parentColors = getColorFromName(parent.fullName);
+
+                  return (
+                    <ParentRow
+                      key={parent.userId}
+                      parent={{
+                        name: parent.fullName,
+                        initial: parent.fullName.charAt(0).toUpperCase(),
+                        avatarColor: parentColors.bg,
+                        textColor: parentColors.text,
+                        relation: RELATIONSHIP_LABELS[parent.relationship],
+                        status: "active",
+                        statusText: "active",
+                      }}
+                    />
+                  );
+                })}
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(true)}

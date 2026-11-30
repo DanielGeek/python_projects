@@ -2,6 +2,7 @@
 
 import { notFound } from "next/navigation";
 import { getChildById } from "@/lib/queries/children";
+import { getParentsByChild } from "@/lib/queries/parents";
 import ChildProfileContent from "./page-content";
 
 export const instant = false;
@@ -20,5 +21,7 @@ export default async function ChildProfilePage({
     notFound();
   }
 
-  return <ChildProfileContent child={child} />;
+  const parents = await getParentsByChild(child.id);
+
+  return <ChildProfileContent child={child} parents={parents} />;
 }

@@ -14,7 +14,7 @@ export async function getParentChildIds(parentId: string): Promise<string[]> {
   const { data, error } = await supabase
     .from("parent_children")
     .select("child_id")
-    .eq("parent_id", parentId);
+    .eq("user_id", parentId);
 
   if (error) {
     console.error("Error fetching parent's child IDs:", error);
@@ -181,7 +181,7 @@ export async function getChildrenForParent(
       )
     `
     )
-    .eq("parent_id", parentId);
+    .eq("user_id", parentId);
 
   if (error) {
     console.error("Error fetching parent's children:", error);
@@ -232,7 +232,7 @@ export async function getChildForParent(
       )
     `
     )
-    .eq("parent_id", parentId)
+    .eq("user_id", parentId)
     .eq("child_id", childId)
     .single();
 
