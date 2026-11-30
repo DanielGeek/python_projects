@@ -39,6 +39,14 @@ Migrations use `IF NOT EXISTS` and `ON CONFLICT DO NOTHING` where applicable, so
 
 ## Current migrations
 
-| #   | File                        | Description                  |
-| --- | --------------------------- | ---------------------------- |
-| 001 | `001_create_daycares.sql`   | Creates `daycares` table + seed data |
+| #   | File                                  | Description                                                        |
+| --- | ------------------------------------- | ------------------------------------------------------------------ |
+| 001 | `001_create_daycares.sql`             | Creates `daycares` table + RLS + seed data                         |
+| 002 | `002_create_users.sql`                | Creates `users` table + enums (user_role, user_status) + RLS + auth trigger |
+| 003 | `003_create_rooms.sql`                | Creates `rooms` table + RLS + indexes + seed rooms                 |
+| 004 | `004_create_children.sql`             | Creates `children` table + child_status enum + RLS + indexes + trigger |
+| 005 | `005_create_enums.sql`                | Creates invitation_status + parent_relationship enums              |
+| 006 | `006_create_parent_invitations.sql`   | Creates `parent_invitations` table + RLS + indexes + trigger       |
+| 007 | `007_create_parent_children.sql`      | Creates `parent_children` table + RLS + indexes                    |
+| 008 | `008_parent_rls_policies.sql`         | Updates children RLS policies (parent vs staff access)             |
+| 009 | `009_fix_rooms_unique_constraint.sql` | Adds unique constraint on rooms(daycare_id, name) + fixes seed data |
