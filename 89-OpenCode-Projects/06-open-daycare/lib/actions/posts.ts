@@ -2,6 +2,7 @@
 
 import { createClient } from "@/utils/supabase/server";
 import { compressImage } from "@/lib/utils/image-compression";
+import { cookies } from "next/headers";
 import type { PostType } from "@/lib/queries/posts";
 
 /**
@@ -13,7 +14,8 @@ export async function uploadPostImage(
   postId: string,
   position: number
 ): Promise<string> {
-  const supabase = await createClient();
+  const cookieStore = await cookies();
+  const supabase = createClient(cookieStore);
 
   // Compress image before upload
   const compressed = await compressImage(file);
@@ -49,7 +51,8 @@ export async function uploadPostImage(
  */
 export async function createPost(formData: FormData) {
   try {
-    const supabase = await createClient();
+    const cookieStore = await cookies();
+    const supabase = createClient(cookieStore);
 
     // Get current user
     const {

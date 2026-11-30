@@ -1,10 +1,11 @@
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { getPostsByDaycare } from "@/lib/queries/posts";
 import StaffHomeContent from "./page-content";
 
-export default async function StaffHomePage() {
+async function StaffHomePageContent() {
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
 
@@ -29,4 +30,12 @@ export default async function StaffHomePage() {
   const posts = await getPostsByDaycare(userData.daycare_id);
 
   return <StaffHomeContent initialPosts={posts} />;
+}
+
+export default function StaffHomePage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <StaffHomePageContent />
+    </Suspense>
+  );
 }
