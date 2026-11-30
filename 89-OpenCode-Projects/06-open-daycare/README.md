@@ -263,6 +263,33 @@ One change from start to finish. Type each prompt in the OpenCode chat; you can 
 @openspec Where does staff-family-route-separation stand and what should I do next?
 ```
 
+### Workflow profiles
+
+The default `core` profile installs `explore`, `propose`, `apply`, `update`, `sync` and `archive`. Run these in the terminal to change which skills are installed:
+
+```bash
+openspec config profile          # interactive picker
+openspec update                  # install the selected skills
+openspec config list             # confirm the active profile
+```
+
+To go back to the default, run `openspec config profile core` and then `openspec update`.
+
+The profile is a **global** setting: it applies to every project on your machine, not only this one.
+
+These extra skills are available outside `core`:
+
+| Skill | Purpose | Example |
+|-------|---------|---------|
+| `@openspec-new-change` | Start a change and write its plan one artifact at a time | `@openspec-new-change add-notice-read-receipts` |
+| `@openspec-continue-change` | Write the next artifact | `@openspec-continue-change add-notice-read-receipts` |
+| `@openspec-ff-change` | Write all remaining artifacts at once | `@openspec-ff-change add-notice-read-receipts` |
+| `@openspec-verify-change` | Check the code against the change before archiving | `@openspec-verify-change staff-family-route-separation` |
+| `@openspec-bulk-archive-change` | Archive several finished changes | `@openspec-bulk-archive-change` |
+| `@openspec-onboard` | Guided first run through OpenSpec | `@openspec-onboard` |
+
+If `verify-change` is installed, run it between Apply and Archive.
+
 ### Terminal commands
 
 | Command | Description |
