@@ -1,13 +1,16 @@
 # 89 - OpenCode Projects
 
-Three independent projects built with [OpenCode](https://opencode.ai): a first static website, a Bun + TypeScript
-command-line app, and an arcade game that grew through OpenCode custom commands and GitHub Actions.
+Independent projects built with [OpenCode](https://opencode.ai): static websites, arcade games, a CLI tool, a full-stack daycare platform, and a skills collection.
 
 | #   | Project                       | Type                  | Stack                                                  |
 | --- | ----------------------------- | --------------------- | ------------------------------------------------------ |
 | 01  | [demo](./01-demo)             | Static website        | HTML, Tailwind CSS 4 (CDN), JavaScript                 |
 | 02  | [weather](./02-weather)       | Console application   | Bun, TypeScript, Open-Meteo                            |
 | 03  | [asteroids](./03-asteroids)   | Arcade game           | HTML5 Canvas, vanilla JavaScript, OpenCode GitHub Actions |
+| 04  | [my-skills](./04-my-skills)   | Skills collection     | OpenCode skills (PokeAPI integration)                  |
+| 05  | [open-pacman](./05-open-pacman) | Arcade game         | HTML5 Canvas, vanilla JavaScript, CSS                  |
+| 06  | [open-daycare](./06-open-daycare) | Full-stack app    | Next.js 16, React 19, TypeScript, Supabase, Resend     |
+| 07  | [DB-Schema](./07-DB-Schema)   | Reference docs        | Database schema documentation                          |
 
 Each project has its own `README.md` and `AGENTS.md`; run commands from inside the project directory.
 
@@ -48,3 +51,40 @@ OpenCode workflow in this project:
 cd 03-asteroids
 open index.html    # or: npx serve .
 ```
+
+## 04 - my-skills
+
+Personal collection of OpenCode skills. Skills live in `.opencode/skills/<skill-id>/SKILL.md` and are discovered automatically by OpenCode.
+
+| Skill | Purpose |
+| --- | --- |
+| `pokemon-info` | Live Pokemon data from PokeAPI: types, stats, abilities, evolutions, Pokedex entries |
+
+## 05 - open-pacman
+
+A PacMan-like game inspired by the original, but with a more modern and simpler graphical interface. Built with vanilla JS, HTML and CSS — no build tools or dependencies. Uses a spec-driven development workflow.
+
+```bash
+cd 05-open-pacman
+python3 -m http.server --directory src   # then open http://localhost:8000
+```
+
+## 06 - open-daycare
+
+A communication platform for daycares. Staff share each child's day (feed, posts, photos, notices, daily summaries) with their families. Parents receive email invitations and can activate accounts to follow their children.
+
+**Stack:** Next.js 16 (App Router) + React 19 + TypeScript, Tailwind CSS 4, Supabase (Postgres + Auth), Resend + React Email.
+
+```bash
+cd 06-open-daycare
+cp .env.template .env   # fill in Supabase and Resend keys
+npm install
+npm run dev             # http://localhost:3000
+```
+
+Uses a spec-driven workflow: `/spec <feature>` → approve → `/spec-impl <NN-slug>` → verify.
+
+## 07 - DB-Schema
+
+Reference directory containing database schema documentation for Open DayCare. Not an executable project — used as a reference for AI agents and developers.
+

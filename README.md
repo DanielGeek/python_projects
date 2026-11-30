@@ -914,6 +914,9 @@ def retrieve(query: str, k: int = 3) -> List[Dict]:
 
 ### **Full-Stack Applications**
 
+- **[89-OpenCode-Projects/06-open-daycare]** - Open DayCare: communication platform for daycares built with Next.js 16, React 19, TypeScript, Supabase (Auth + Postgres), and Resend email; spec-driven workflow with staff/parent roles, child profiles, feed, posts, photos, notices, and daily summaries
+- **[89-OpenCode-Projects/05-open-pacman]** - PacMan-like arcade game in vanilla JavaScript, HTML and CSS with no build tools or dependencies; spec-driven development workflow
+- **[89-OpenCode-Projects/04-my-skills]** - Personal collection of OpenCode skills including pokemon-info skill with live PokeAPI data for types, stats, abilities, evolutions, and Pokedex entries
 - **[89-OpenCode-Projects/03-asteroids]** - Asteroids: dependency-free HTML5 Canvas arcade game with power-ups, shooting stars and 6 ship skins, extended through OpenCode GitHub Actions (`/oc` issue comments open PRs) and git worktrees
 - **[89-OpenCode-Projects/02-weather]** - Weather CLI: Bun + TypeScript console app on Open-Meteo that saves cities, shows current weather and 7-day forecasts, and compiles to a standalone executable
 - **[89-OpenCode-Projects/01-demo]** - Demo: first OpenCode experiment, a small static website styled with Tailwind CSS 4 via CDN
@@ -1537,13 +1540,13 @@ Examples of spec-driven development with [GitHub Spec Kit](https://github.com/gi
 
 ### **🧩 OpenCode Projects**
 
-#### **89. OpenCode Projects - Demo, Weather CLI and Asteroids**
+#### **89. OpenCode Projects - Demo, Weather CLI, Asteroids, Skills, PacMan, DayCare and DB Schema**
 
-**Technologies**: OpenCode, HTML5 Canvas, JavaScript, HTML, Tailwind CSS 4, Bun, TypeScript, Open-Meteo, GitHub Actions, git worktrees
+**Technologies**: OpenCode, HTML5 Canvas, JavaScript, HTML, CSS, Tailwind CSS 4, Bun, TypeScript, Open-Meteo, GitHub Actions, git worktrees, Next.js 16, React 19, Supabase, Resend, PokeAPI
 
-Three independent projects built with [OpenCode](https://opencode.ai) ([full overview](./89-OpenCode-Projects/README.md)). `01-demo` is a first static website for exploring the tool. `02-weather` is a **Weather CLI** built with Bun and TypeScript: it searches cities with the Open-Meteo geocoding API, saves them with a default city, shows current weather and 7-day forecasts, toggles Celsius/Fahrenheit and compiles to a standalone executable. `03-asteroids` is a dependency-free **Asteroids** clone in HTML5 Canvas that grew feature by feature with OpenCode: velocity, shield and triple-shot power-ups, a shooting-star asteroid, and 6 selectable ship skins including the double-size Amethyst that doubles all points.
+Seven independent projects built with [OpenCode](https://opencode.ai) ([full overview](./89-OpenCode-Projects/README.md)). `01-demo` is a first static website for exploring the tool. `02-weather` is a **Weather CLI** built with Bun and TypeScript: it searches cities with the Open-Meteo geocoding API, saves them with a default city, shows current weather and 7-day forecasts, toggles Celsius/Fahrenheit and compiles to a standalone executable. `03-asteroids` is a dependency-free **Asteroids** clone in HTML5 Canvas that grew feature by feature with OpenCode: velocity, shield and triple-shot power-ups, a shooting-star asteroid, and 6 selectable ship skins including the double-size Amethyst that doubles all points. `04-my-skills` is a personal collection of OpenCode skills including a pokemon-info skill with live PokeAPI integration. `05-open-pacman` is a PacMan-like arcade game in vanilla JavaScript with spec-driven development. `06-open-daycare` is a full-stack communication platform for daycares built with Next.js 16, React 19, Supabase and Resend. `07-DB-Schema` is a reference directory with database schema documentation.
 
-**Key Features**: Colored terminal output with `NO_COLOR` support, endpoints configured via `.env`, Bun tests and typecheck, standalone binary build, a `/worktree` custom OpenCode command that creates git worktrees for parallel feature branches, and an `opencode.yml` GitHub Actions workflow that runs OpenCode from `/oc` or `/opencode` comments on issues and opens pull requests (the Amethyst skin was delivered this way from an issue)
+**Key Features**: Colored terminal output with `NO_COLOR` support, endpoints configured via `.env`, Bun tests and typecheck, standalone binary build, a `/worktree` custom OpenCode command that creates git worktrees for parallel feature branches, and an `opencode.yml` GitHub Actions workflow that runs OpenCode from `/oc` or `/opencode` comments on issues and opens pull requests (the Amethyst skin was delivered this way from an issue). Spec-driven workflow for complex applications like the daycare platform
 
 ---
 
