@@ -24,24 +24,33 @@ export default function LoginForm() {
   return (
     <form action={handleSubmit}>
       {/* Email field */}
-      <div className="text-xs font-bold tracking-[0.7px] text-[#94887B] mb-2">
+      <label
+        htmlFor="email"
+        className="block text-xs font-bold tracking-[0.7px] text-[#6B5F52] mb-2"
+      >
         EMAIL
-      </div>
+      </label>
       <input
+        id="email"
         type="email"
         name="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         required
         disabled={loading}
+        aria-describedby={error ? "form-error" : undefined}
         className="w-full py-3.5 px-4 rounded-[14px] border-[1.5px] border-[#EADFD0] bg-white text-[15px] text-[#3F362E] mb-[18px] disabled:opacity-50"
       />
 
       {/* Password field */}
-      <div className="text-xs font-bold tracking-[0.7px] text-[#94887B] mb-2">
+      <label
+        htmlFor="password"
+        className="block text-xs font-bold tracking-[0.7px] text-[#6B5F52] mb-2"
+      >
         PASSWORD
-      </div>
+      </label>
       <input
+        id="password"
         type="password"
         name="password"
         placeholder="••••••••"
@@ -49,6 +58,7 @@ export default function LoginForm() {
         onChange={(e) => setPassword(e.target.value)}
         required
         disabled={loading}
+        aria-describedby={error ? "form-error" : undefined}
         className="w-full py-3.5 px-4 rounded-[14px] border-[1.5px] border-[#EADFD0] bg-white text-[15px] text-[#3F362E] mb-2.5 disabled:opacity-50"
       />
 
@@ -56,22 +66,28 @@ export default function LoginForm() {
       <div className="text-right mb-5">
         <a
           href="/forgot-password"
-          className="text-[13.5px] font-bold text-[#C5503A]"
+          className="text-[13.5px] font-bold text-[#B3482F]"
         >
           Forgot your password?
         </a>
       </div>
 
-      {/* Error message */}
+      {/* Error message — announced to assistive technology */}
       {error && (
-        <div className="text-red-600 text-sm mb-4 text-center">{error}</div>
+        <div
+          id="form-error"
+          role="alert"
+          className="text-red-600 text-sm mb-4 text-center"
+        >
+          {error}
+        </div>
       )}
 
       {/* Sign in button */}
       <button
         type="submit"
         disabled={loading}
-        className="w-full cursor-pointer py-[15px] rounded-[15px] bg-gradient-to-b from-[#F4977E] to-[#EE8164] text-white font-extrabold text-base shadow-[0_10px_22px_-8px_rgba(238,129,100,0.7)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        className="w-full cursor-pointer py-[15px] rounded-[15px] bg-gradient-to-b from-[#B85540] to-[#A64633] text-white font-extrabold text-base shadow-[0_10px_22px_-8px_rgba(238,129,100,0.7)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
         {loading && (
           <svg
@@ -79,6 +95,7 @@ export default function LoginForm() {
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"
+            aria-hidden="true"
           >
             <circle
               className="opacity-25"

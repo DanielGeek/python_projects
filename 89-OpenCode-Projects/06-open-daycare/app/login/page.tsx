@@ -14,7 +14,10 @@ async function SuccessMessage({ searchParams }: { searchParams: Promise<{ activa
   if (!showSuccessMessage) return null;
 
   return (
-    <div className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-[14px] py-3 px-4 mb-6 text-[#065F46] text-sm text-center">
+    <div
+      role="status"
+      className="bg-[#D1FAE5] border border-[#A7F3D0] rounded-[14px] py-3 px-4 mb-6 text-[#065F46] text-sm text-center"
+    >
       Account activated! You can now sign in.
     </div>
   );
@@ -41,6 +44,7 @@ export default function LoginPage({ searchParams }: Props) {
               strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
+              aria-hidden="true"
             >
               <circle cx="12" cy="12" r="4" />
               <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
@@ -81,7 +85,7 @@ export default function LoginPage({ searchParams }: Props) {
           <h2 className="font-[var(--font-fredoka)] font-semibold text-[30px] mb-1.5 text-[#3F362E]">
             Sign in
           </h2>
-          <p className="mb-7 text-[15px] text-[#94887B]">
+          <p className="mb-7 text-[15px] text-[#6B5F52]">
             Sign in to see how today went.
           </p>
 
@@ -93,11 +97,11 @@ export default function LoginPage({ searchParams }: Props) {
           <LoginForm />
 
           {/* Activate account link */}
-          <p className="text-center mt-6 mb-0 text-[#94887B] text-[14.5px]">
+          <p className="text-center mt-6 mb-0 text-[#6B5F52] text-[14.5px]">
             Invited by the daycare?{" "}
             <Link
               href="/activate-account"
-              className="text-[#C5503A] font-extrabold"
+              className="text-[#B3482F] font-extrabold"
             >
               Activate your account
             </Link>
