@@ -1,6 +1,6 @@
 # SPEC 15 — Post images table
 
-> **Status:** Implemented
+> **Status:** Completed
 > **Depends on:** SPEC 14
 > **Date:** 2026-11-30
 > **Objective:** Create the `post_images` table to store image URLs associated with posts, with support for multiple images per post and ordering.

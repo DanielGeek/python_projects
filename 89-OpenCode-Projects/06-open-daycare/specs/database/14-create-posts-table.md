@@ -1,6 +1,6 @@
 # SPEC 14 — Posts table
 
-> **Status:** Implemented
+> **Status:** Completed
 > **Depends on:** SPEC 08, SPEC 11
 > **Date:** 2026-11-30
 > **Objective:** Create the `posts` table to persist staff-created posts with type, body, and audience targeting, with RLS policies restricting access to authenticated staff users.

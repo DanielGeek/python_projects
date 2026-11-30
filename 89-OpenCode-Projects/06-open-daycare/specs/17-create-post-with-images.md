@@ -1,6 +1,6 @@
 # SPEC 17 — Create post with images
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** SPEC 06, SPEC 14, SPEC 15, SPEC 16
 > **Date:** 2026-11-30
 > **Objective:** Implement real post creation with image upload in the create-post modal, replacing the non-persistent UI from SPEC 06 with server actions, Supabase Storage integration, image compression, and feed integration.
