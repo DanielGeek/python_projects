@@ -65,5 +65,43 @@ export async function updateSession(request: NextRequest) {
     return redirectResponse;
   }
 
+  // Role-based routing for authenticated users
+  if (user) {
+    const { data: userRow } = await supabase
+      .from("users")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+
+    const userRole = userRow?.role;
+    const isFamilyRoute = path.startsWith("/family");
+
+    // Protect /family/* routes - only parents can access
+    if (isFamilyRoute && userRole !== "parent") {
+      const redirectResponse = NextResponse.redirect(new URL("/", request.url));
+      supabaseResponse.cookies.getAll().forEach(({ name, value }) => {
+        redirectResponse.cookies.set(name, value);
+      });
+      for (const header of ["cache-control", "expires", "pragma"]) {
+        const value = supabaseResponse.headers.get(header);
+        if (value) redirectResponse.headers.set(header, value);
+      }
+      return redirectResponse;
+    }
+
+    // Protect staff routes - parents cannot access
+    if (!isFamilyRoute && !isPublicRoute && userRole === "parent") {
+      const redirectResponse = NextResponse.redirect(new URL("/family", request.url));
+      supabaseResponse.cookies.getAll().forEach(({ name, value }) => {
+        redirectResponse.cookies.set(name, value);
+      });
+      for (const header of ["cache-control", "expires", "pragma"]) {
+        const value = supabaseResponse.headers.get(header);
+        if (value) redirectResponse.headers.set(header, value);
+      }
+      return redirectResponse;
+    }
+  }
+
   return supabaseResponse;
 }
