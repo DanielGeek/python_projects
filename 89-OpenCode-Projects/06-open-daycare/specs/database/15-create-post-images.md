@@ -1,6 +1,6 @@
 # SPEC 15 — Post images table
 
-> **Status:** Draft
+> **Status:** Implemented
 > **Depends on:** SPEC 14
 > **Date:** 2026-11-30
 > **Objective:** Create the `post_images` table to store image URLs associated with posts, with support for multiple images per post and ordering.
@@ -111,17 +111,17 @@ CREATE INDEX IF NOT EXISTS idx_post_images_post_id ON post_images(post_id);
 
 ## Acceptance criteria
 
-- [ ] `migrations/011_create_post_images.sql` exists and contains valid SQL.
-- [ ] Migration applies successfully (no errors).
-- [ ] Table `post_images` exists with correct columns: `id` (uuid PK), `post_id` (uuid FK → posts), `image_url` (text), `position` (integer), `created_at` (timestamptz).
-- [ ] ON DELETE CASCADE is set on `post_id` foreign key.
-- [ ] RLS is enabled on `post_images`.
-- [ ] SELECT policy allows authenticated users to read all post images.
-- [ ] INSERT policy allows staff users to create post images for posts in their daycare.
-- [ ] Index exists on `post_id`.
-- [ ] Migration file is idempotent (re-running produces no errors or duplicates).
-- [ ] Test insert with authenticated staff user succeeds.
-- [ ] Deleting a post deletes all its images (cascade works).
+- [x] `migrations/011_create_post_images.sql` exists and contains valid SQL. ✅
+- [x] Migration applies successfully (no errors). ✅
+- [x] Table `post_images` exists with correct columns: `id` (uuid PK), `post_id` (uuid FK → posts), `image_url` (text), `position` (integer), `created_at` (timestamptz). ✅
+- [x] ON DELETE CASCADE is set on `post_id` foreign key. ✅
+- [x] RLS is enabled on `post_images`. ✅
+- [x] SELECT policy allows authenticated users to read all post images. ✅
+- [x] INSERT policy allows staff users to create post images for posts in their daycare. ✅
+- [x] Index exists on `post_id`. ✅
+- [x] Migration file is idempotent (re-running produces no errors or duplicates). ✅
+- [x] Test insert with authenticated staff user succeeds. ✅
+- [x] Deleting a post deletes all its images (cascade works). ✅
 
 ## Decisions
 
