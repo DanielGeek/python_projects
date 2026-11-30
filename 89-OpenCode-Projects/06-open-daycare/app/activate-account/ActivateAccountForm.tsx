@@ -40,6 +40,9 @@ export default function ActivateAccountForm({ invitation, code }: Props) {
 
     if (result.success) {
       router.push("/login?activated=true");
+    } else if (result.needsLogin && result.redirectUrl) {
+      // User already exists, redirect to accept invitation
+      router.push(result.redirectUrl);
     } else {
       setError(result.error || "Something went wrong");
       setIsSubmitting(false);

@@ -75,55 +75,47 @@ export async function activateAccount(formData: FormData) {
     };
   }
 
-  // 3. Create user in Supabase Auth or sign in if exists
+  // 3. Create user in Supabase Auth
   let userId: string;
-  const { data: existingAuthUser } = await supabaseAdmin.auth.admin.getUserByEmail(email);
+  try {
+    const { data: authData, error: authError } =
+      await supabaseAdmin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: {
+          full_name: fullName,
+          role: "parent",
+        },
+      });
 
-  if (existingAuthUser?.user) {
-    // User already exists, sign in to get session
-    const { data: signInData, error: signInError } = await supabaseAdmin.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (signInError) {
-      return {
-        success: false,
-        error: "Email already registered. Please sign in with your existing account.",
-      };
-    }
-
-    userId = signInData.user.id;
-  } else {
-    // Create new user
-    try {
-      const { data: authData, error: authError } =
-        await supabaseAdmin.auth.admin.createUser({
-          email,
-          password,
-          email_confirm: true,
-          user_metadata: {
-            full_name: fullName,
-            role: "parent",
-          },
-        });
-
-      if (authError) {
-        console.error("Auth create user error:", authError);
+    if (authError) {
+      console.error("Auth create user error:", authError);
+      
+      // Check if user already exists
+      if (authError.message?.includes("already been registered") || 
+          authError.message?.includes("already exists")) {
         return {
           success: false,
-          error: authError.message || "Failed to create account",
+          error: "Email already registered",
+          needsLogin: true,
+          redirectUrl: `/accept-invitation?code=${code}`,
         };
       }
-
-      userId = authData.user.id;
-    } catch (err) {
-      console.error("Unexpected error creating user:", err);
+      
       return {
         success: false,
-        error: "Database error creating new user",
+        error: authError.message || "Failed to create account",
       };
     }
+
+    userId = authData.user.id;
+  } catch (err) {
+    console.error("Unexpected error creating user:", err);
+    return {
+      success: false,
+      error: "Database error creating new user",
+    };
   }
 
   // 4. Insert or update user in users table
@@ -154,10 +146,8 @@ export async function activateAccount(formData: FormData) {
     });
 
     if (userError) {
-      // If user was just created in auth, we can try to clean up
-      if (!existingAuthUser?.user) {
-        await supabaseAdmin.auth.admin.deleteUser(userId);
-      }
+      // Clean up: delete auth user since we just created it
+      await supabaseAdmin.auth.admin.deleteUser(userId);
       return {
         success: false,
         error: "Failed to create user profile",
