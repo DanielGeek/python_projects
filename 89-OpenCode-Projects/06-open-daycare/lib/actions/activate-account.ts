@@ -75,53 +75,94 @@ export async function activateAccount(formData: FormData) {
     };
   }
 
-  // 3. Create user in Supabase Auth
+  // 3. Create user in Supabase Auth or sign in if exists
   let userId: string;
-  try {
-    const { data: authData, error: authError } =
-      await supabaseAdmin.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-        user_metadata: {
-          full_name: fullName,
-          role: "parent",
-        },
-      });
+  const { data: existingAuthUser } = await supabaseAdmin.auth.admin.getUserByEmail(email);
 
-    if (authError) {
-      console.error("Auth create user error:", authError);
+  if (existingAuthUser?.user) {
+    // User already exists, sign in to get session
+    const { data: signInData, error: signInError } = await supabaseAdmin.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (signInError) {
       return {
         success: false,
-        error: authError.message || "Failed to create account",
+        error: "Email already registered. Please sign in with your existing account.",
       };
     }
 
-    userId = authData.user.id;
-  } catch (err) {
-    console.error("Unexpected error creating user:", err);
-    return {
-      success: false,
-      error: "Database error creating new user",
-    };
+    userId = signInData.user.id;
+  } else {
+    // Create new user
+    try {
+      const { data: authData, error: authError } =
+        await supabaseAdmin.auth.admin.createUser({
+          email,
+          password,
+          email_confirm: true,
+          user_metadata: {
+            full_name: fullName,
+            role: "parent",
+          },
+        });
+
+      if (authError) {
+        console.error("Auth create user error:", authError);
+        return {
+          success: false,
+          error: authError.message || "Failed to create account",
+        };
+      }
+
+      userId = authData.user.id;
+    } catch (err) {
+      console.error("Unexpected error creating user:", err);
+      return {
+        success: false,
+        error: "Database error creating new user",
+      };
+    }
   }
 
-  // 4. Insert into users table
-  const { error: userError } = await supabaseAdmin.from("users").insert({
-    id: userId,
-    daycare_id: room.daycare_id,
-    role: "parent",
-    full_name: fullName,
-    status: "active",
-  });
+  // 4. Insert or update user in users table
+  const { data: existingUser } = await supabaseAdmin
+    .from("users")
+    .select("id")
+    .eq("id", userId)
+    .single();
 
-  if (userError) {
-    // Rollback: delete auth user
-    await supabaseAdmin.auth.admin.deleteUser(userId);
-    return {
-      success: false,
-      error: "Failed to create user profile",
-    };
+  if (existingUser) {
+    // User exists, ensure they have the correct role and status
+    const { error: updateError } = await supabaseAdmin
+      .from("users")
+      .update({ role: "parent", status: "active" })
+      .eq("id", userId);
+
+    if (updateError) {
+      console.error("Failed to update user:", updateError);
+    }
+  } else {
+    // Create new user record
+    const { error: userError } = await supabaseAdmin.from("users").insert({
+      id: userId,
+      daycare_id: room.daycare_id,
+      role: "parent",
+      full_name: fullName,
+      status: "active",
+    });
+
+    if (userError) {
+      // If user was just created in auth, we can try to clean up
+      if (!existingAuthUser?.user) {
+        await supabaseAdmin.auth.admin.deleteUser(userId);
+      }
+      return {
+        success: false,
+        error: "Failed to create user profile",
+      };
+    }
   }
 
   // 5. Insert into parent_children

@@ -79,21 +79,27 @@ async function FamilyAccountContent() {
             MY CHILDREN
           </div>
           <div className="flex flex-col gap-4">
-            {accountData.children.map((child: any) => (
-              <div key={child.id} className="flex items-center gap-[13px]">
-                <div className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full bg-[#A9D9E8] font-display text-[16px] font-semibold text-[#1F7A93]">
-                  {child.full_name.charAt(0).toUpperCase()}
-                </div>
-                <div className="flex-1">
-                  <div className="text-[15px] font-extrabold text-foreground">
-                    {child.full_name}
+            {accountData.children.map(
+              (child: {
+                id: string;
+                full_name: string;
+                room_name?: string | null;
+              }) => (
+                <div key={child.id} className="flex items-center gap-[13px]">
+                  <div className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full bg-[#A9D9E8] font-display text-[16px] font-semibold text-[#1F7A93]">
+                    {child.full_name.charAt(0).toUpperCase()}
                   </div>
-                  <div className="text-[13px] text-muted">
-                    {child.room_name || "No room assigned"}
+                  <div className="flex-1">
+                    <div className="text-[15px] font-extrabold text-foreground">
+                      {child.full_name}
+                    </div>
+                    <div className="text-[13px] text-muted">
+                      {child.room_name || "No room assigned"}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              )
+            )}
           </div>
         </div>
       )}
