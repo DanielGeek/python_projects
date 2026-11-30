@@ -243,15 +243,35 @@ Create a branch first (`git switch -c <change-name>`), then run these in the Ope
 
 Use `@openspec-sync-specs <name>` only to update the main specs while keeping the change open. If you are not sure what to do next, use `@openspec`.
 
+### Chat examples
+
+One change from start to finish. Type each prompt in the OpenCode chat; you can write the request in English or Spanish.
+
+```text
+@openspec-explore We need to separate the staff panel from the family area.
+
+@openspec-propose staff-family-route-separation: staff and families must each have their own routes, and neither can open the other's pages.
+
+@openspec-update-change staff-family-route-separation: redirect a family user who opens a staff page to their own feed.
+
+@openspec-apply-change staff-family-route-separation
+
+@openspec-sync-specs staff-family-route-separation
+
+@openspec-archive-change staff-family-route-separation
+
+@openspec Where does staff-family-route-separation stand and what should I do next?
+```
+
 ### Terminal commands
 
 | Command | Description |
 |---------|-------------|
 | `openspec list` | List active changes |
 | `openspec list --specs` | List main specs |
-| `openspec show <name>` | Show a change or spec |
-| `openspec status --change <name>` | Show which planning files are done |
-| `openspec validate <name>` | Validate a change or spec |
+| `openspec show staff-family-route-separation` | Show a change or spec |
+| `openspec status --change staff-family-route-separation` | Show which planning files are done |
+| `openspec validate staff-family-route-separation` | Validate a change or spec |
 | `openspec view` | Interactive dashboard |
 
 ## License
