@@ -75,7 +75,7 @@ async function FamilyFeedContent() {
   );
 }
 
-export default function FamilyFeedPage() {
+export default async function FamilyFeedPage() {
   return (
     <Suspense
       fallback={
@@ -88,3 +88,5 @@ export default function FamilyFeedPage() {
     </Suspense>
   );
 }
+
+export const instant = false;

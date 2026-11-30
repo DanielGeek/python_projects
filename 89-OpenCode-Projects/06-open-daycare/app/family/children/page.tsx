@@ -1,9 +1,13 @@
+"use cache: private";
+
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { getChildrenForParent } from "@/lib/queries/family";
 import Link from "next/link";
+
+export const instant = false;
 
 async function FamilyChildrenContent() {
   const cookieStore = await cookies();
@@ -90,7 +94,7 @@ async function FamilyChildrenContent() {
   );
 }
 
-export default function FamilyChildrenPage() {
+export default async function FamilyChildrenPage() {
   return (
     <Suspense
       fallback={
