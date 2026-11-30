@@ -68,3 +68,44 @@ export const getUserProfile = cache(async (): Promise<UserProfile | null> => {
     initial,
   };
 });
+
+// Role verification utilities
+export const getUserRole = cache(async (): Promise<string | null> => {
+  const session = await verifySession();
+  if (!session.isAuth) return null;
+
+  const cookieStore = await cookies();
+  const supabase = createClient(cookieStore);
+
+  const { data: userRow } = await supabase
+    .from("users")
+    .select("role")
+    .eq("id", session.userId!)
+    .single();
+
+  return userRow?.role ?? null;
+});
+
+export const isParent = cache(async (): Promise<boolean> => {
+  const role = await getUserRole();
+  return role === "parent";
+});
+
+export const isStaffOrAdmin = cache(async (): Promise<boolean> => {
+  const role = await getUserRole();
+  return role === "staff" || role === "admin";
+});
+
+export const requireParent = cache(async () => {
+  const role = await getUserRole();
+  if (role !== "parent") {
+    throw new Error("Unauthorized: parent role required");
+  }
+});
+
+export const requireStaffOrAdmin = cache(async () => {
+  const role = await getUserRole();
+  if (role !== "staff" && role !== "admin") {
+    throw new Error("Unauthorized: staff or admin role required");
+  }
+});
