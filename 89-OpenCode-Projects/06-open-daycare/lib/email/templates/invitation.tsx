@@ -16,6 +16,7 @@ type InvitationEmailProps = {
   daycareName: string;
   invitationCode: string;
   activationUrl: string;
+  acceptInvitationUrl: string;
 };
 
 export default function InvitationEmail({
@@ -24,6 +25,7 @@ export default function InvitationEmail({
   daycareName,
   invitationCode,
   activationUrl,
+  acceptInvitationUrl,
 }: InvitationEmailProps) {
   const displayName = parentName || "there";
 
@@ -53,6 +55,12 @@ export default function InvitationEmail({
           <Link href={activationUrl} style={button}>
             Activate your account
           </Link>
+          <Text style={text}>
+            <strong>Already have an account?</strong> Sign in and use the code above, or{" "}
+            <Link href={acceptInvitationUrl} style={link}>
+              accept the invitation directly
+            </Link>.
+          </Text>
           <Text style={footerText}>
             If you didn&apos;t expect this email, you can safely ignore it.
           </Text>
@@ -127,6 +135,12 @@ const button = {
   padding: "14px 24px",
   textAlign: "center" as const,
   margin: "24px 0",
+};
+
+const link = {
+  color: "#B85540",
+  fontWeight: 600,
+  textDecoration: "underline",
 };
 
 const footerText = {

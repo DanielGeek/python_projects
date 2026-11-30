@@ -4,7 +4,7 @@ import LoginForm from "./LoginForm";
 import { Suspense } from "react";
 
 type Props = {
-  searchParams: Promise<{ activated?: string }>;
+  searchParams: Promise<{ activated?: string; from?: string; fromCode?: string }>;
 };
 
 async function SuccessMessage({ searchParams }: { searchParams: Promise<{ activated?: string }> }) {
@@ -94,7 +94,7 @@ export default function LoginPage({ searchParams }: Props) {
             <SuccessMessage searchParams={searchParams} />
           </Suspense>
 
-          <LoginForm />
+          <LoginForm searchParams={searchParams} />
 
           {/* Activate account link */}
           <p className="text-center mt-6 mb-0 text-[#6B5F52] text-[14.5px]">

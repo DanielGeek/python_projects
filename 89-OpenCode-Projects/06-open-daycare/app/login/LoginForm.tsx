@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { login } from "@/app/actions/auth";
 
-export default function LoginForm() {
+type Props = {
+  searchParams: Promise<{ activated?: string; from?: string; fromCode?: string }>;
+};
+
+export default function LoginForm({ searchParams }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -12,6 +16,16 @@ export default function LoginForm() {
   async function handleSubmit(formData: FormData) {
     setError(null);
     setLoading(true);
+
+    // Add from and fromCode params to form data
+    searchParams.then((params) => {
+      if (params.from) {
+        formData.set("from", params.from);
+      }
+      if (params.fromCode) {
+        formData.set("fromCode", params.fromCode);
+      }
+    });
 
     const result = await login(formData);
 

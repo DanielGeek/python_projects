@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import AcceptInvitationForm from "./AcceptInvitationForm";
+import SignOutAndRedirect from "./SignOutAndRedirect";
 import { findInvitationByCode } from "@/lib/queries/invitations";
 import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
@@ -40,6 +41,7 @@ async function AcceptInvitationContent({ code }: { code: string | undefined }) {
       <ErrorState
         title="Sign in required"
         message={`Please sign in with ${invitation.email} to accept this invitation.`}
+        showSignOut={false}
       />
     );
   }
@@ -49,7 +51,10 @@ async function AcceptInvitationContent({ code }: { code: string | undefined }) {
     return (
       <ErrorState
         title="Email mismatch"
-        message={`This invitation was sent to ${invitation.email}. Please sign in with that email address.`}
+        message={`This invitation was sent to ${invitation.email}. You're currently signed in as ${user.email}. Please sign out and sign in with the correct email.`}
+        showSignOut={true}
+        currentEmail={user.email}
+        expectedEmail={invitation.email}
       />
     );
   }
@@ -59,7 +64,19 @@ async function AcceptInvitationContent({ code }: { code: string | undefined }) {
   );
 }
 
-function ErrorState({ title, message }: { title: string; message: string }) {
+function ErrorState({ 
+  title, 
+  message, 
+  showSignOut = false,
+  currentEmail,
+  expectedEmail 
+}: { 
+  title: string; 
+  message: string;
+  showSignOut?: boolean;
+  currentEmail?: string;
+  expectedEmail?: string;
+}) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#FBF4EC] p-5 md:p-10">
       <div className="w-full max-w-[440px] text-center">
@@ -81,15 +98,42 @@ function ErrorState({ title, message }: { title: string; message: string }) {
         <h1 className="font-[var(--font-fredoka)] font-semibold text-[32px] leading-[1.15] mb-2 text-[#3F362E]">
           {title}
         </h1>
-        <p className="mb-[26px] text-[#94887B] text-[15.5px] leading-[1.55]">
+        <p className="mb-[14px] text-[#94887B] text-[15.5px] leading-[1.55]">
           {message}
         </p>
-        <Link
-          href="/login"
-          className="inline-block text-center w-full py-[15px] rounded-[15px] bg-gradient-to-b from-[#F4977E] to-[#EE8164] text-white font-extrabold text-base shadow-[0_10px_22px_-8px_rgba(238,129,100,0.7)]"
-        >
-          Go to Sign In
-        </Link>
+        
+        {showSignOut && currentEmail && expectedEmail && (
+          <div className="bg-[#FFF9E6] border border-[#F0D98B] rounded-[14px] py-4 px-5 mb-6 text-left">
+            <div className="text-[13px] font-bold text-[#8A7234] mb-2">
+              CURRENTLY SIGNED IN AS:
+            </div>
+            <div className="text-[14px] text-[#3F362E] mb-3">
+              {currentEmail}
+            </div>
+            <div className="text-[13px] font-bold text-[#8A7234] mb-2">
+              INVITATION SENT TO:
+            </div>
+            <div className="text-[14px] text-[#3F362E]">
+              {expectedEmail}
+            </div>
+          </div>
+        )}
+        
+        {showSignOut ? (
+          <Link
+            href="/login"
+            className="inline-block text-center w-full py-[15px] rounded-[15px] bg-gradient-to-b from-[#F4977E] to-[#EE8164] text-white font-extrabold text-base shadow-[0_10px_22px_-8px_rgba(238,129,100,0.7)]"
+          >
+            Go to Sign In
+          </Link>
+        ) : (
+          <Link
+            href="/login"
+            className="inline-block text-center w-full py-[15px] rounded-[15px] bg-gradient-to-b from-[#F4977E] to-[#EE8164] text-white font-extrabold text-base shadow-[0_10px_22px_-8px_rgba(238,129,100,0.7)]"
+          >
+            Go to Sign In
+          </Link>
+        )}
       </div>
     </div>
   );

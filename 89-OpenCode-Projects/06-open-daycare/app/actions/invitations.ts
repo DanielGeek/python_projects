@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
+import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { render } from "@react-email/components";
 import { resend } from "@/lib/email/resend";
 import InvitationEmail from "@/lib/email/templates/invitation";
@@ -43,6 +44,18 @@ export async function createInvitationAction(formData: FormData) {
     return { success: false, error: "You must be logged in to send invitations" };
   }
 
+  // Use admin client for server-side operations
+  const supabaseAdmin = createAdminClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    }
+  );
+
   // Check for existing pending invitation — if one exists, update its code and resend
   const existing = await findPendingInvitation(childId, email);
   let invitation: InvitationRow | null;
@@ -52,7 +65,7 @@ export async function createInvitationAction(formData: FormData) {
     const newCode = generateInvitationCode();
     const newExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
-    const { data: updated, error: updateError } = await supabase
+    const { data: updated, error: updateError } = await supabaseAdmin
       .from("parent_invitations")
       .update({ code: newCode, expires_at: newExpiresAt, relationship })
       .eq("id", existing.id)
@@ -60,6 +73,7 @@ export async function createInvitationAction(formData: FormData) {
       .single();
 
     if (updateError || !updated) {
+      console.error("Failed to update invitation:", updateError);
       return { success: false, error: "Failed to update invitation. Please try again." };
     }
     invitation = updated;
@@ -89,7 +103,7 @@ export async function createInvitationAction(formData: FormData) {
   }
 
   // Get child and daycare info for the email
-  const { data: child } = await supabase
+  const { data: child } = await supabaseAdmin
     .from("children")
     .select("full_name, room_id")
     .eq("id", childId)
@@ -99,7 +113,7 @@ export async function createInvitationAction(formData: FormData) {
     return { success: false, error: "Child not found" };
   }
 
-  const { data: room } = await supabase
+  const { data: room } = await supabaseAdmin
     .from("rooms")
     .select("daycare_id")
     .eq("id", child.room_id)
@@ -109,7 +123,7 @@ export async function createInvitationAction(formData: FormData) {
     return { success: false, error: "Room not found" };
   }
 
-  const { data: daycare } = await supabase
+  const { data: daycare } = await supabaseAdmin
     .from("daycares")
     .select("name")
     .eq("id", room.daycare_id)
@@ -121,6 +135,7 @@ export async function createInvitationAction(formData: FormData) {
 
   // Send email
   const activationUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/activate-account?code=${invitation.code}`;
+  const acceptInvitationUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/accept-invitation?code=${invitation.code}`;
 
   const emailHtml = await render(
     InvitationEmail({
@@ -129,6 +144,7 @@ export async function createInvitationAction(formData: FormData) {
       daycareName: daycare.name,
       invitationCode: invitation.code,
       activationUrl,
+      acceptInvitationUrl,
     })
   );
 
