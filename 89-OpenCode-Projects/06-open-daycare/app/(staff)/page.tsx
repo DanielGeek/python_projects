@@ -17,17 +17,26 @@ async function StaffHomePageContent() {
     redirect("/login");
   }
 
-  const { data: userData } = await supabase
+  const { data: userRow } = await supabase
     .from("users")
-    .select("daycare_id")
+    .select("role, daycare_id")
     .eq("id", user.id)
     .single();
 
-  if (!userData) {
+  if (!userRow) {
     redirect("/login");
   }
 
-  const posts = await getPostsByDaycare(userData.daycare_id);
+  // Redirect parents to family portal
+  if (userRow.role === "parent") {
+    redirect("/family");
+  }
+
+  if (!userRow.daycare_id) {
+    redirect("/login");
+  }
+
+  const posts = await getPostsByDaycare(userRow.daycare_id);
 
   return <StaffHomeContent initialPosts={posts} />;
 }
