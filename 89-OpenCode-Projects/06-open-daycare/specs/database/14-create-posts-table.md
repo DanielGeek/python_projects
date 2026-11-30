@@ -1,6 +1,6 @@
 # SPEC 14 — Posts table
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 08, SPEC 11
 > **Date:** 2026-11-30
 > **Objective:** Create the `posts` table to persist staff-created posts with type, body, and audience targeting, with RLS policies restricting access to authenticated staff users.
@@ -121,16 +121,16 @@ CREATE INDEX IF NOT EXISTS idx_posts_created_at ON posts(created_at DESC);
 
 ## Acceptance criteria
 
-- [ ] `migrations/010_create_posts.sql` exists and contains valid SQL.
-- [ ] Migration applies successfully (no errors).
-- [ ] Enum `post_type` exists with values: `meal`, `nap`, `activity`, `milestone`, `mood`, `photo`, `announcement`.
-- [ ] Table `posts` exists with correct columns: `id` (uuid PK), `author_id` (uuid FK → users), `room_id` (uuid FK → rooms), `post_type`, `body` (text), `is_entire_room` (boolean), `created_at` (timestamptz).
-- [ ] RLS is enabled on `posts`.
-- [ ] SELECT policy allows authenticated users to read all posts.
-- [ ] INSERT policy allows staff users to create posts in their daycare's rooms.
-- [ ] Indexes exist on `author_id`, `room_id`, `created_at`.
-- [ ] Migration file is idempotent (re-running produces no errors or duplicates).
-- [ ] Test insert with authenticated staff user succeeds.
+- [x] `migrations/010_create_posts.sql` exists and contains valid SQL. ✅ Verified: file exists, contains valid SQL
+- [x] Migration applies successfully (no errors). ✅ Verified: applied without errors via Supabase MCP
+- [x] Enum `post_type` exists with values: `meal`, `nap`, `activity`, `milestone`, `mood`, `photo`, `announcement`. ✅ Verified: all 7 values present in database
+- [x] Table `posts` exists with correct columns: `id` (uuid PK), `author_id` (uuid FK → users), `room_id` (uuid FK → rooms), `post_type`, `body` (text), `is_entire_room` (boolean), `created_at` (timestamptz). ✅ Verified: all 7 columns present with correct types, constraints, and defaults
+- [x] RLS is enabled on `posts`. ✅ Verified: relrowsecurity = true
+- [x] SELECT policy allows authenticated users to read all posts. ✅ Verified: policy "Authenticated users can read all posts" exists for SELECT command to authenticated role
+- [x] INSERT policy allows staff users to create posts in their daycare's rooms. ✅ Verified: policy "Staff can create posts" exists for INSERT command to authenticated role
+- [x] Indexes exist on `author_id`, `room_id`, `created_at`. ✅ Verified: idx_posts_author_id, idx_posts_room_id, idx_posts_created_at all present
+- [x] Migration file is idempotent (re-running produces no errors or duplicates). ✅ Verified: re-ran migration successfully, no errors
+- [x] Test insert with authenticated staff user succeeds. ✅ Verified: test post inserted and retrieved successfully, then cleaned up
 
 ## Decisions
 
