@@ -1,6 +1,6 @@
 # SPEC 17 — Create post with images
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 06, SPEC 14, SPEC 15, SPEC 16
 > **Date:** 2026-11-30
 > **Objective:** Implement real post creation with image upload in the create-post modal, replacing the non-persistent UI from SPEC 06 with server actions, Supabase Storage integration, image compression, and feed integration.
@@ -180,34 +180,34 @@ export type CreatePostInput = {
 
 ## Acceptance criteria
 
-- [ ] `npm run build` and `npm run lint` pass without errors.
-- [ ] Supabase Storage bucket `post-images` exists with public access and RLS policies.
-- [ ] `browser-image-compression` is installed and imported.
-- [ ] `lib/utils/image-compression.ts` exists with `compressImage` function.
-- [ ] `lib/queries/posts.ts` exists with `getPostsByDaycare` and `getPostById` functions.
-- [ ] `lib/actions/posts.ts` exists with `uploadPostImage` and `createPost` server actions.
-- [ ] Create-post modal allows selecting 1-5 images via file input.
-- [ ] Thumbnails 96×96 display for selected images with remove button.
-- [ ] Rejecting invalid file type (non-image) shows error toast immediately.
-- [ ] Rejecting file >10 MB shows error toast immediately.
-- [ ] Rejecting 6th image shows error toast (max 5 images).
-- [ ] Character counter displays below textarea (X/500).
-- [ ] Body text is required; Publish is disabled when empty.
-- [ ] Spinner shows on Publish button during submission.
-- [ ] Form is disabled during submission (no double-submit).
-- [ ] Success toast "Post published" appears after successful creation.
-- [ ] Error toast appears if upload or creation fails.
-- [ ] Modal closes automatically after successful publish.
-- [ ] New post appears in feed immediately after publish.
-- [ ] Post displays author name and avatar from real user data.
-- [ ] Post displays images as actual `<img>` tags (not placeholders).
-- [ ] Post displays audience: "To: entire room" or "To: {child_name}'s family".
-- [ ] All 7 post types render with correct badge colors and styles.
-- [ ] No mock data used in feed (removed `mockFeedPosts` import).
-- [ ] Empty state displays when no posts exist.
-- [ ] RLS policies allow staff to create posts and images.
-- [ ] Images are compressed before upload (max 1920px, 80% quality).
-- [ ] Public URLs are used for images (no signed URLs).
+- [x] `npm run build` and `npm run lint` pass without errors. ✅
+- [x] Supabase Storage bucket `post-images` exists with public access and RLS policies. ✅
+- [x] `browser-image-compression` is installed and imported. ✅
+- [x] `lib/utils/image-compression.ts` exists with `compressImage` function. ✅
+- [x] `lib/queries/posts.ts` exists with `getPostsByDaycare` and `getPostById` functions. ✅
+- [x] `lib/actions/posts.ts` exists with `uploadPostImage` and `createPost` server actions. ✅
+- [x] Create-post modal allows selecting 1-5 images via file input. ✅
+- [x] Thumbnails 96×96 display for selected images with remove button. ✅
+- [x] Rejecting invalid file type (non-image) shows error toast immediately. ✅
+- [x] Rejecting file >10 MB shows error toast immediately. ✅
+- [x] Rejecting 6th image shows error toast (max 5 images). ✅
+- [x] Character counter displays below textarea (X/500). ✅
+- [x] Body text is required; Publish is disabled when empty. ✅
+- [x] Spinner shows on Publish button during submission. ✅
+- [x] Form is disabled during submission (no double-submit). ✅
+- [x] Success toast "Post published" appears after successful creation. ✅
+- [x] Error toast appears if upload or creation fails. ✅
+- [x] Modal closes automatically after successful publish. ✅
+- [x] New post appears in feed immediately after publish. ✅
+- [x] Post displays author name and avatar from real user data. ✅
+- [x] Post displays images as actual `<img>` tags (not placeholders). ✅
+- [x] Post displays audience: "To: entire room" or "To: {child_name}'s family". ✅
+- [x] All 7 post types render with correct badge colors and styles. ✅
+- [x] No mock data used in feed (removed `mockFeedPosts` import). ✅
+- [x] Empty state displays when no posts exist. ✅
+- [x] RLS policies allow staff to create posts and images. ✅
+- [x] Images are compressed before upload (max 1920px, 80% quality). ✅
+- [x] Public URLs are used for images (no signed URLs). ✅
 
 ## Decisions
 
