@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
@@ -6,6 +7,8 @@ import { getPostsByDaycare } from "@/lib/queries/posts";
 import StaffHomeContent from "./page-content";
 
 async function StaffHomePageContent() {
+  // Supabase reads Date.now() to check session expiry: keep it out of prerenders.
+  await io();
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
 

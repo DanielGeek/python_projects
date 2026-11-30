@@ -3,6 +3,7 @@ import Link from "next/link";
 import AcceptInvitationForm from "./AcceptInvitationForm";
 import SignOutAndRedirect from "./SignOutAndRedirect";
 import { findInvitationByCode } from "@/lib/queries/invitations";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
 
@@ -11,6 +12,8 @@ type Props = {
 };
 
 async function AcceptInvitationContent({ code }: { code: string | undefined }) {
+  // Supabase reads Date.now() to check session expiry: keep it out of prerenders.
+  await io();
   if (!code) {
     return (
       <ErrorState
