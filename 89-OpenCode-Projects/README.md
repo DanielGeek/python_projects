@@ -9,7 +9,7 @@ Independent projects built with [OpenCode](https://opencode.ai): static websites
 | 03  | [asteroids](./03-asteroids)   | Arcade game           | HTML5 Canvas, vanilla JavaScript, OpenCode GitHub Actions |
 | 04  | [my-skills](./04-my-skills)   | Skills collection     | OpenCode skills (PokeAPI integration)                  |
 | 05  | [open-pacman](./05-open-pacman) | Arcade game         | HTML5 Canvas, vanilla JavaScript, CSS                  |
-| 06  | [open-daycare](./06-open-daycare) | Full-stack app    | Next.js 16, React 19, TypeScript, Supabase, Resend     |
+| 06  | [open-daycare](./06-open-daycare) | Full-stack app    | Next.js 16, React 19, TypeScript, Supabase, Resend, OpenSpec |
 | 07  | [DB-Schema](./07-DB-Schema)   | Reference docs        | Database schema documentation                          |
 
 Each project has its own `README.md` and `AGENTS.md`; run commands from inside the project directory.
@@ -64,6 +64,11 @@ Personal collection of OpenCode skills. Skills live in `.opencode/skills/<skill-
 
 A PacMan-like game inspired by the original, but with a more modern and simpler graphical interface. Built with vanilla JS, HTML and CSS — no build tools or dependencies. Uses a spec-driven development workflow.
 
+Implemented specs (in `specs/`):
+
+- **01 - Ghost personalities:** the four classic ghosts, each with its own targeting rule, scatter/chase waves and a staggered pen release.
+- **02 - Power pellets:** four corner pellets that frighten the ghosts for six seconds; they become edible and return to the pen as eyes before respawning.
+
 ```bash
 cd 05-open-pacman
 python3 -m http.server --directory src   # then open http://localhost:8000
@@ -71,9 +76,20 @@ python3 -m http.server --directory src   # then open http://localhost:8000
 
 ## 06 - open-daycare
 
-A communication platform for daycares. Staff share each child's day (feed, posts, photos, notices, daily summaries) with their families. Parents receive email invitations and can activate accounts to follow their children.
+A communication platform for daycares. Staff share each child's day with their families through a feed of posts and photos. Parents receive email invitations and follow their children from a separate family portal.
 
-**Stack:** Next.js 16 (App Router) + React 19 + TypeScript, Tailwind CSS 4, Supabase (Postgres + Auth), Resend + React Email.
+**Stack:** Next.js 16 (App Router) + React 19 + TypeScript, Tailwind CSS 4, Supabase (Postgres, Auth, Storage, RLS), Resend + React Email, Zod.
+
+**Done so far**
+
+- **Authentication:** login with an image carousel, Supabase Auth, and route protection by role (`proxy.ts` plus a data access layer).
+- **Staff area:** feed, children grouped by room with search, add-child form, child profile with linked parents.
+- **Posts:** create posts with a type, images (Supabase Storage) and an audience (selected children or the entire room).
+- **Invitations:** staff invite a parent by email; new parents activate an account and existing users accept the invitation.
+- **Family portal (`/family`):** mobile-first feed limited to the parent's children, children list and detail, and account page.
+- **Database:** 13 SQL migrations in `migrations/` (daycares, users, rooms, children, invitations, parent links, posts, images, audience, RLS policies).
+
+**Not built yet:** the Notices and Daily summary screens (their links exist, the pages do not).
 
 ```bash
 cd 06-open-daycare
@@ -82,7 +98,14 @@ npm install
 npm run dev             # http://localhost:3000
 ```
 
-Uses a spec-driven workflow: `/spec <feature>` → approve → `/spec-impl <NN-slug>` → verify.
+**Development workflows**
+
+- **Custom spec workflow:** `/spec <feature>` → approve → `/spec-impl <NN-slug>` → verify. 17 specs delivered (`specs/`, database ones in `specs/database/`).
+- **[OpenSpec](https://openspec.dev/):** used for the staff/family route separation; the change is archived and its `family-portal` and `role-based-routing` specs live in `openspec/specs/`.
+- **OpenCode subagents** (`.opencode/agents/`): `spec-verify`, `db-migrator`, `db-security-auditor`, `react-best-practices` and `accessibility-checker`.
+- **Skills and MCP:** Supabase and Postgres best-practice skills, a `grill-me` skill, and the Playwright MCP for UI checks.
+
+See the [project README](./06-open-daycare/README.md) for the full setup.
 
 ## 07 - DB-Schema
 
